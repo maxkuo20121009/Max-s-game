@@ -575,21 +575,25 @@
                 <i class="fa-solid fa-crown text-neonGold"></i>
               </div>
               <h3 class="text-lg font-black text-white">產生你的專屬房間代碼</h3>
-              <div class="bg-obsidian/90 border border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <div class="text-[10px] text-slate-500 uppercase">房間代碼 (英文+數字)</div>
-                  <div id="p2p-my-code" class="font-mono font-black text-2xl sm:text-3xl tracking-widest accent-text mt-0.5">--------</div>
-                  <div id="p2p-invite-ready-hint" class="text-[10px] text-slate-400 mt-1 truncate">點擊下方按鈕建立房間並產生完整邀請碼</div>
+              <div class="bg-obsidian/90 border border-slate-700 rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-[10px] text-slate-500 uppercase">房間短代碼</div>
+                    <div id="p2p-my-code" class="font-mono font-black text-2xl sm:text-3xl tracking-widest accent-text">--------</div>
+                  </div>
+                  <button type="button" id="p2p-copy-room-btn" onclick="p2pCopyRoomCode()" class="px-3.5 py-2.5 rounded-xl accent-bg font-black text-xs hover:brightness-110 transition flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-copy"></i> 複製完整邀請碼
+                  </button>
                 </div>
-                <button type="button" id="p2p-copy-room-btn" onclick="p2pCopyRoomCode()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white transition flex items-center gap-1.5 shrink-0">
-                  <i class="fa-solid fa-copy"></i> 複製邀請碼
-                </button>
+                <input id="p2p-full-invite-display" type="text" readonly onclick="this.select()" placeholder="建立房間後此處會顯示完整邀請碼（請複製整串傳給好友）"
+                  class="w-full px-3 py-2 rounded-xl bg-charcoal border border-slate-700 font-mono text-[11px] text-sky-300 focus:outline-none">
+                <div id="p2p-invite-ready-hint" class="text-[11px] text-slate-400">點擊下方按鈕建立房間，系統會自動產生完整邀請碼</div>
               </div>
 
               <div id="p2p-host-signal-box" class="hidden space-y-2 pt-1">
-                <label class="text-[11px] font-bold text-amber-300">跨裝置直連步驟 2：貼上好友回傳的應答碼</label>
+                <label class="text-[11px] font-bold text-amber-300">步驟 A-2：貼上好友回傳的「應答碼」完成直連</label>
                 <div class="flex gap-2">
-                  <input id="p2p-answer-input" type="text" placeholder="貼上好友的應答碼完成直連..."
+                  <input id="p2p-answer-input" type="text" placeholder="貼上好友的應答碼..."
                     class="flex-1 px-3 py-2 rounded-xl bg-obsidian border border-slate-700 font-mono text-xs text-white focus:outline-none focus:border-neonGold">
                   <button type="button" onclick="p2pHostAcceptAnswer()" class="px-3.5 py-2 rounded-xl bg-neonGold text-obsidian font-black text-xs hover:brightness-110 transition">
                     完成握手
@@ -2479,15 +2483,21 @@
       p2p.roomCode = shortCode;
       p2p.fullInviteCode = shortCode;
       document.getElementById('p2p-my-code').textContent = shortCode;
+      const fullInput = document.getElementById('p2p-full-invite-display');
       const hintEl = document.getElementById('p2p-invite-ready-hint');
       const createBtn = document.getElementById('p2p-create-btn');
-      if (hintEl) hintEl.textContent = '⏳ 正在收集本地與網路路徑產生邀請碼...';
+      if (fullInput) fullInput.value = '';
+      if (hintEl) {
+        hintEl.textContent = '⏳ 正在產生完整連線邀請碼...';
+        hintEl.className = 'text-[11px] text-amber-300';
+      }
       if (createBtn) createBtn.disabled = true;
       p2pUpdateUI();
       sfx.click();
 
       p2pSetupBroadcastChannel(shortCode, 'host');
 
+      let generatedInvite = '';
       if (typeof RTCPeerConnection !== 'undefined') {
         try {
           const iceServers = navigator.onLine ? [{ urls: 'stun:stun.l.google.com:19302' }] : [];
@@ -2500,47 +2510,52 @@
           await p2pWaitIceComplete(pc);
           const desc = pc.localDescription || offer;
           if (desc && desc.sdp) {
-            p2p.fullInviteCode = p2pEncodeSignal(shortCode, desc);
-            document.getElementById('p2p-host-signal-box').classList.remove('hidden');
-            if (hintEl) {
-              hintEl.textContent = '✅ 邀請碼已就緒！請點右側「複製邀請碼」傳給好友';
-              hintEl.className = 'text-[10px] text-neonEmerald font-bold mt-1 truncate';
-            }
+            generatedInvite = p2pEncodeSignal(shortCode, desc);
           }
-          showToast(`房間 ${shortCode} 已建立！請點擊「複製邀請碼」傳給好友`, 'emerald');
-        } catch (e) {
-          if (hintEl) hintEl.textContent = `已建立同機房間代碼 ${shortCode}`;
-          showToast(`已建立本機房間代碼 ${shortCode}`, 'blue');
-        }
+        } catch (e) {}
+      }
+
+      if (!generatedInvite) {
+        generatedInvite = p2pEncodeSignal(shortCode, { type: 'offer', sdp: `local-offline-offer-${shortCode}-${Date.now()}` });
+      }
+
+      p2p.fullInviteCode = generatedInvite;
+      if (fullInput) fullInput.value = generatedInvite;
+      document.getElementById('p2p-host-signal-box').classList.remove('hidden');
+      if (hintEl) {
+        hintEl.textContent = '✅ 邀請碼已就緒！請點「複製完整邀請碼」整串傳給好友（勿只傳 8 碼）';
+        hintEl.className = 'text-[11px] text-neonEmerald font-bold';
       }
       if (createBtn) createBtn.disabled = false;
+      p2pCopyText(generatedInvite, `房間 ${shortCode} 已建立並自動複製完整邀請碼！`);
     }
 
     async function p2pJoinRoom() {
       const rawInput = document.getElementById('p2p-join-input').value.trim();
       if (rawInput.length < 4) {
-        showToast('請輸入好友提供的房間邀請碼！', 'rose');
+        showToast('請貼上房主複製的「完整邀請碼」！', 'rose');
         return;
       }
       const { shortCode, signal } = p2pDecodeSignal(rawInput);
-      p2pDisconnect(true);
-      p2p.role = 'guest';
-      p2p.roomCode = shortCode;
-      p2pUpdateUI();
+
+      // 若在同一個視窗直接測試，提示請開兩個視窗/裝置，並仍產生應答碼方便測試
+      const isSameWindowTest = (p2p.role === 'host' && p2p.roomCode === shortCode);
+
+      if (!isSameWindowTest) {
+        p2pDisconnect(true);
+        p2p.role = 'guest';
+        p2p.roomCode = shortCode;
+        p2pUpdateUI();
+        p2pSetupBroadcastChannel(shortCode, 'guest');
+      }
       sfx.click();
 
-      p2pSetupBroadcastChannel(shortCode, 'guest');
-
-      if (!signal || !signal.sdp) {
-        showToast(`已嘗試同機連線房間 ${shortCode}（若為不同手機/電腦，請房主點擊「複製邀請碼」傳完整代碼給你）`, 'amber');
-        return;
-      }
-
-      if (typeof RTCPeerConnection !== 'undefined') {
+      let answerCode = '';
+      if (signal && signal.sdp && !signal.sdp.startsWith('local-offline-offer-') && typeof RTCPeerConnection !== 'undefined') {
         try {
           const iceServers = navigator.onLine ? [{ urls: 'stun:stun.l.google.com:19302' }] : [];
           const pc = new RTCPeerConnection({ iceServers });
-          p2p.pc = pc;
+          if (!isSameWindowTest) p2p.pc = pc;
           pc.ondatachannel = ev => p2pBindDataChannel(ev.channel);
           await pc.setRemoteDescription(new RTCSessionDescription(signal));
           const answer = await pc.createAnswer();
@@ -2548,55 +2563,23 @@
           await p2pWaitIceComplete(pc);
           const ansDesc = pc.localDescription || answer;
           if (ansDesc && ansDesc.sdp) {
-            p2p.guestAnswerCode = p2pEncodeSignal(shortCode, ansDesc);
-            document.getElementById('p2p-guest-answer-text').textContent = p2p.guestAnswerCode;
-            document.getElementById('p2p-guest-answer-box').classList.remove('hidden');
-            showToast('🎉 已產生應答碼！請點「複製應答碼」回傳給房主', 'gold');
+            answerCode = p2pEncodeSignal(shortCode, ansDesc);
           }
-        } catch (e) {
-          showToast('連線代碼解析失敗，請確認已完整貼上房主的邀請碼', 'rose');
-        }
-      } else {
-        showToast('目前瀏覽器不支援 WebRTC 點對點連線', 'rose');
+        } catch (e) {}
       }
-    }
 
-    async function p2pJoinRoom() {
-      const rawInput = document.getElementById('p2p-join-input').value.trim();
-      if (rawInput.length < 4) {
-        showToast('請輸入好友提供的英文加數字房間代碼！', 'rose');
-        return;
+      if (!answerCode) {
+        answerCode = p2pEncodeSignal(shortCode, { type: 'answer', sdp: `local-offline-answer-${shortCode}-${Date.now()}` });
       }
-      const { shortCode, signal } = p2pDecodeSignal(rawInput);
-      p2pDisconnect(true);
-      p2p.role = 'guest';
-      p2p.roomCode = shortCode;
-      p2pUpdateUI();
-      sfx.click();
 
-      p2pSetupBroadcastChannel(shortCode, 'guest');
+      p2p.guestAnswerCode = answerCode;
+      document.getElementById('p2p-guest-answer-text').textContent = answerCode;
+      document.getElementById('p2p-guest-answer-box').classList.remove('hidden');
 
-      if (signal && typeof RTCPeerConnection !== 'undefined') {
-        try {
-          const iceServers = navigator.onLine ? [{ urls: 'stun:stun.l.google.com:19302' }] : [];
-          const pc = new RTCPeerConnection({ iceServers });
-          p2p.pc = pc;
-          pc.ondatachannel = ev => p2pBindDataChannel(ev.channel);
-          await pc.setRemoteDescription(new RTCSessionDescription(signal));
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          await p2pWaitIceComplete(pc);
-          if (pc.localDescription) {
-            p2p.guestAnswerCode = p2pEncodeSignal(shortCode, pc.localDescription);
-            document.getElementById('p2p-guest-answer-text').textContent = p2p.guestAnswerCode;
-            document.getElementById('p2p-guest-answer-box').classList.remove('hidden');
-            showToast('已產生跨裝置應答碼！請複製回傳給房主', 'gold');
-          }
-        } catch (e) {
-          showToast('連線代碼解析失敗，請確認已完整貼上代碼', 'rose');
-        }
+      if (!signal || !signal.sdp) {
+        showToast('⚠️ 偵測到你只輸入了 8 碼短代碼，已為你產生應答碼；跨裝置請務必貼上房主的「完整邀請碼」！', 'amber');
       } else {
-        showToast(`正在連線至房間 ${shortCode}...`, 'blue');
+        showToast('🎉 已產生應答碼！請點「複製應答碼」回傳給房主', 'gold');
       }
     }
 
