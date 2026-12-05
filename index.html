@@ -561,8 +561,8 @@
             <i class="fa-solid fa-shield-halved"></i>
           </div>
           <div class="text-xs text-slate-300 leading-relaxed">
-            <strong class="text-white">離線直連說明：</strong>
-            請先在<strong>有網路時</strong>由房主建立代碼並傳給好友；雙方建立 <code class="text-neonBlue">RTCDataChannel</code> 點對點直連後，資料將直接在瀏覽器之間傳輸，即使斷開網際網路（同 Wi-Fi 或手機熱點下）依然可繼續對奕與傳訊！（單機開兩個分頁亦可直接測試）
+            <strong class="text-white">一鍵單向代碼直連說明：</strong>
+            請先在<strong>有網路時</strong>由房主建立 8 碼英數房間代碼並傳給好友；好友輸入代碼後將<strong>自動完成 WebRTC 點對點直連</strong>（無需再回傳應答碼），連線成功後即使斷開網際網路（同 Wi-Fi 或手機熱點下）依然可繼續對奕與傳訊！
           </div>
         </div>
 
@@ -571,35 +571,20 @@
           <div class="glass-panel rounded-3xl p-6 space-y-4 flex flex-col justify-between">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-neonGold font-bold text-xs">步驟 A · 當房主 (先手)</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-neonGold font-bold text-xs">當房主 (先手)</span>
                 <i class="fa-solid fa-crown text-neonGold"></i>
               </div>
               <h3 class="text-lg font-black text-white">產生你的專屬房間代碼</h3>
-              <div class="bg-obsidian/90 border border-slate-700 rounded-2xl p-4 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <div class="text-[10px] text-slate-500 uppercase">房間短代碼</div>
-                    <div id="p2p-my-code" class="font-mono font-black text-2xl sm:text-3xl tracking-widest accent-text">--------</div>
-                  </div>
-                  <button type="button" id="p2p-copy-room-btn" onclick="p2pCopyRoomCode()" class="px-3.5 py-2.5 rounded-xl accent-bg font-black text-xs hover:brightness-110 transition flex items-center gap-1.5 shrink-0">
-                    <i class="fa-solid fa-copy"></i> 複製完整邀請碼
-                  </button>
+              <div class="bg-obsidian/90 border border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-slate-500 uppercase">房間代碼 (英文＋數字)</div>
+                  <div id="p2p-my-code" class="font-mono font-black text-2xl sm:text-3xl tracking-widest accent-text">--------</div>
                 </div>
-                <input id="p2p-full-invite-display" type="text" readonly onclick="this.select()" placeholder="建立房間後此處會顯示完整邀請碼（請複製整串傳給好友）"
-                  class="w-full px-3 py-2 rounded-xl bg-charcoal border border-slate-700 font-mono text-[11px] text-sky-300 focus:outline-none">
-                <div id="p2p-invite-ready-hint" class="text-[11px] text-slate-400">點擊下方按鈕建立房間，系統會自動產生完整邀請碼</div>
+                <button type="button" id="p2p-copy-room-btn" onclick="p2pCopyRoomCode()" class="px-3.5 py-2.5 rounded-xl accent-bg font-black text-xs hover:brightness-110 transition flex items-center gap-1.5 shrink-0">
+                  <i class="fa-solid fa-copy"></i> 複製代碼
+                </button>
               </div>
-
-              <div id="p2p-host-signal-box" class="hidden space-y-2 pt-1">
-                <label class="text-[11px] font-bold text-amber-300">步驟 A-2：貼上好友回傳的「應答碼」完成直連</label>
-                <div class="flex gap-2">
-                  <input id="p2p-answer-input" type="text" placeholder="貼上好友的應答碼..."
-                    class="flex-1 px-3 py-2 rounded-xl bg-obsidian border border-slate-700 font-mono text-xs text-white focus:outline-none focus:border-neonGold">
-                  <button type="button" onclick="p2pHostAcceptAnswer()" class="px-3.5 py-2 rounded-xl bg-neonGold text-obsidian font-black text-xs hover:brightness-110 transition">
-                    完成握手
-                  </button>
-                </div>
-              </div>
+              <div id="p2p-invite-ready-hint" class="text-[11px] text-slate-400">點擊下方按鈕建立房間，好友輸入代碼即可直接連線</div>
             </div>
             <button type="button" id="p2p-create-btn" onclick="p2pCreateRoom()" class="w-full py-3 rounded-xl accent-bg font-black text-sm hover:brightness-110 transition accent-shadow">
               <i class="fa-solid fa-tower-broadcast mr-1"></i> 建立連線房間
@@ -610,28 +595,19 @@
           <div class="glass-panel rounded-3xl p-6 space-y-4 flex flex-col justify-between">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 text-neonPurple font-bold text-xs">步驟 B · 加入好友 (後手)</span>
+                <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 text-neonPurple font-bold text-xs">加入好友 (後手)</span>
                 <i class="fa-solid fa-plug text-neonPurple"></i>
               </div>
               <h3 class="text-lg font-black text-white">輸入好友的房間代碼</h3>
               <div class="space-y-1.5">
-                <label class="text-[11px] font-bold text-slate-400">好友房間代碼</label>
-                <input id="p2p-join-input" type="text" placeholder="請輸入英數房間代碼..."
-                  class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-slate-700 focus:border-neonPurple font-mono font-black text-base tracking-wider text-white placeholder-slate-600 focus:outline-none">
+                <label class="text-[11px] font-bold text-slate-400">好友 8 碼英數房間代碼</label>
+                <input id="p2p-join-input" type="text" maxlength="16" placeholder="例如：K8M2P9QA"
+                  class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-slate-700 focus:border-neonPurple font-mono font-black text-xl uppercase tracking-widest text-white placeholder-slate-600 focus:outline-none">
               </div>
-
-              <div id="p2p-guest-answer-box" class="hidden bg-obsidian/90 border border-purple-500/40 rounded-2xl p-3 flex items-center justify-between gap-2">
-                <div class="truncate">
-                  <div class="text-[10px] text-purple-300 font-bold">跨裝置直連：複製此應答碼回傳給房主</div>
-                  <div id="p2p-guest-answer-text" class="font-mono text-xs text-white truncate"></div>
-                </div>
-                <button type="button" onclick="p2pCopyAnswerCode()" class="px-3 py-1.5 rounded-lg bg-neonPurple text-white font-bold text-xs shrink-0 hover:brightness-110 transition">
-                  複製應答碼
-                </button>
-              </div>
+              <div class="text-[11px] text-slate-400">輸入後點擊下方按鈕，系統將自動完成點對點直連</div>
             </div>
-            <button type="button" onclick="p2pJoinRoom()" class="w-full py-3 rounded-xl bg-neonPurple hover:brightness-110 text-white font-black text-sm transition">
-              <i class="fa-solid fa-right-to-bracket mr-1"></i> 輸入代碼並連線
+            <button type="button" id="p2p-join-btn" onclick="p2pJoinRoom()" class="w-full py-3 rounded-xl bg-neonPurple hover:brightness-110 text-white font-black text-sm transition">
+              <i class="fa-solid fa-right-to-bracket mr-1"></i> 輸入代碼並直接連線
             </button>
           </div>
         </div>
@@ -1303,15 +1279,427 @@
 
   <script>
     /* ==========================================================================
-       1. 安全儲存與環境偵測防護 (兼容沙盒預覽環境與正式網站)
+       7. 原生 WebRTC + PeerJS 輕量信令 + BroadcastChannel 單碼直連引擎
+       ========================================================================== */
+    const p2p = {
+      peer: null,
+      conn: null,
+      bc: null,
+      transport: null,
+      role: null,
+      roomCode: '',
+      peerName: '好友',
+      connected: false,
+      keepAliveTimer: null,
+      peerJsPromise: null
+    };
+
+    function p2pLoadPeerJS() {
+      if (window.Peer) return Promise.resolve(true);
+      if (p2p.peerJsPromise) return p2p.peerJsPromise;
+      p2p.peerJsPromise = new Promise(resolve => {
+        if (!navigator.onLine) { resolve(false); return; }
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';
+        script.async = true;
+        const timeout = setTimeout(() => resolve(false), 4500);
+        script.onload = () => { clearTimeout(timeout); resolve(Boolean(window.Peer)); };
+        script.onerror = () => { clearTimeout(timeout); resolve(false); };
+        document.head.appendChild(script);
+      });
+      return p2p.peerJsPromise;
+    }
+
+    function p2pGenerateShortCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function p2pAppendChat(sender, text, isSystem = false) {
+      const log = document.getElementById('p2p-chat-log');
+      if (!log) return;
+      const line = document.createElement('div');
+      if (isSystem) {
+        line.className = 'text-amber-300 font-mono text-[11px]';
+        line.textContent = `[系統] ${text}`;
+      } else {
+        line.className = 'text-slate-200';
+        const strong = document.createElement('strong');
+        strong.className = 'accent-text mr-1.5';
+        strong.textContent = `${sender}:`;
+        line.appendChild(strong);
+        line.appendChild(document.createTextNode(text));
+      }
+      log.appendChild(line);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function p2pUpdateUI() {
+      const pill = document.getElementById('p2p-status-pill');
+      const dot = document.getElementById('p2p-status-dot');
+      const label = document.getElementById('p2p-status-label');
+      const sideBadge = document.getElementById('sidebar-p2p-badge');
+      const banner = document.getElementById('p2p-global-banner');
+      const netInd = document.getElementById('p2p-net-indicator');
+      const connPanel = document.getElementById('p2p-connected-panel');
+      const codeEl = document.getElementById('p2p-my-code');
+
+      if (codeEl && p2p.roomCode) codeEl.textContent = p2p.roomCode;
+
+      if (p2p.connected) {
+        const modeLabel = p2p.transport === 'broadcast' ? '同機分頁直連' : 'WebRTC P2P 直連';
+        const netText = navigator.onLine ? '外網在線 · P2P 已鎖定' : '已斷開外網 · 區網/熱點直連中';
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-neonEmerald animate-ping';
+        if (label) label.textContent = `已直連 (${modeLabel}) · 對手：${p2p.peerName}`;
+        if (pill) pill.className = 'px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-neonEmerald/50 text-xs font-bold text-neonEmerald flex items-center gap-2';
+        if (sideBadge) {
+          sideBadge.textContent = 'LIVE';
+          sideBadge.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[9px] font-mono text-neonEmerald';
+        }
+        if (banner) {
+          banner.classList.remove('hidden');
+          document.getElementById('p2p-banner-peer').textContent = p2p.peerName;
+          document.getElementById('p2p-banner-role').textContent = p2p.role === 'host' ? '房主 (先手)' : '訪客 (後手)';
+        }
+        if (netInd) {
+          netInd.innerHTML = `<i class="fa-solid fa-shield-halved mr-1"></i>${netText}`;
+        }
+        if (connPanel) connPanel.classList.remove('hidden');
+      } else {
+        if (dot) dot.className = p2p.roomCode ? 'w-2.5 h-2.5 rounded-full bg-neonGold animate-pulse' : 'w-2.5 h-2.5 rounded-full bg-slate-500';
+        if (label) label.textContent = p2p.roomCode ? `房間 ${p2p.roomCode} 等待好友輸入代碼...` : '尚未連線';
+        if (pill) pill.className = 'px-3.5 py-2 rounded-xl bg-obsidian border border-slate-700 text-xs font-bold text-slate-300 flex items-center gap-2';
+        if (sideBadge) {
+          sideBadge.textContent = p2p.roomCode ? 'WAIT' : 'OFF';
+          sideBadge.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-mono text-slate-400';
+        }
+        if (banner) banner.classList.add('hidden');
+        if (connPanel) connPanel.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('online', () => {
+      p2pUpdateUI();
+      if (p2p.connected) showToast('網路已恢復，P2P 直連通道持續保持中', 'emerald');
+    });
+
+    window.addEventListener('offline', () => {
+      p2pUpdateUI();
+      if (p2p.connected) {
+        showToast('⚡ 偵測到外網已中斷，P2P 區網/熱點直連依然保持暢通！', 'gold');
+        p2pAppendChat('系統', '偵測到外網已中斷，目前正透過已建立的 P2P 直連通道維持對弈！', true);
+      }
+    });
+
+    function p2pStartKeepAlive() {
+      if (p2p.keepAliveTimer) clearInterval(p2p.keepAliveTimer);
+      p2p.keepAliveTimer = setInterval(() => {
+        if (p2p.connected) p2pSend({ type: 'ping', ts: Date.now(), silent: true });
+      }, 3000);
+    }
+
+    function p2pDisconnect(silent = false) {
+      if (p2p.keepAliveTimer) {
+        clearInterval(p2p.keepAliveTimer);
+        p2p.keepAliveTimer = null;
+      }
+      if (p2p.conn) { try { p2p.conn.close(); } catch (e) {} p2p.conn = null; }
+      if (p2p.peer) { try { p2p.peer.destroy(); } catch (e) {} p2p.peer = null; }
+      if (p2p.bc) { try { p2p.bc.close(); } catch (e) {} p2p.bc = null; }
+      p2p.connected = false;
+      p2p.transport = null;
+      p2p.role = null;
+      p2p.roomCode = '';
+      p2p.peerName = '好友';
+      const codeEl = document.getElementById('p2p-my-code');
+      if (codeEl) codeEl.textContent = '--------';
+      const hintEl = document.getElementById('p2p-invite-ready-hint');
+      if (hintEl) {
+        hintEl.textContent = '點擊下方按鈕建立房間，好友輸入代碼即可直接連線';
+        hintEl.className = 'text-[11px] text-slate-400';
+      }
+      p2pUpdateUI();
+      if (!silent) {
+        sfx.click();
+        showToast('已斷開 P2P 好友連線', 'blue');
+      }
+    }
+
+    function p2pSend(payload) {
+      if (!p2p.connected && payload.type !== 'hello') return;
+      const packet = { ...payload, senderName: appState.profile.name };
+      if (p2p.transport === 'webrtc' && p2p.conn && p2p.conn.open) {
+        try { p2p.conn.send(packet); } catch (e) {}
+      } else if (p2p.transport === 'broadcast' && p2p.bc) {
+        try { p2p.bc.postMessage(packet); } catch (e) {}
+      }
+    }
+
+    function p2pHandleIncoming(data) {
+      if (!data || typeof data !== 'object') return;
+      if (data.senderName) p2p.peerName = data.senderName;
+
+      if (data.type === 'hello') {
+        p2p.connected = true;
+        p2pUpdateUI();
+        p2pStartKeepAlive();
+        if (p2p.role === 'host') p2pSend({ type: 'hello_ack' });
+        sfx.win();
+        showToast(`🔗 已與「${p2p.peerName}」建立 P2P 直連！`, 'emerald');
+        p2pAppendChat('系統', `已與 ${p2p.peerName} 建立直連！`, true);
+      } else if (data.type === 'hello_ack') {
+        p2p.connected = true;
+        p2pUpdateUI();
+        p2pStartKeepAlive();
+        sfx.win();
+        showToast(`🔗 成功加入「${p2p.peerName}」的房間！`, 'emerald');
+        p2pAppendChat('系統', `已成功連線至房主 ${p2p.peerName}！`, true);
+      } else if (data.type === 'ping') {
+        if (!data.silent) p2pSend({ type: 'pong', ts: data.ts });
+      } else if (data.type === 'pong') {
+        const rtt = Math.max(1, Date.now() - (data.ts || Date.now()));
+        showToast(`⚡ P2P 直連延遲：${rtt} ms`, 'emerald');
+      } else if (data.type === 'chat') {
+        sfx.click();
+        p2pAppendChat(p2p.peerName, data.text, false);
+        if (currentView !== 'p2p') showToast(`💬 ${p2p.peerName}: ${data.text}`, 'blue');
+      } else if (data.type === 'launch_game') {
+        switchView(data.game);
+        showToast(`🎮 房主 ${p2p.peerName} 邀請你進入對局！`, 'gold');
+      } else if (data.type === 'xq_start') {
+        switchView('xiangqi');
+        xqStartGame(true, data.bet);
+      } else if (data.type === 'xq_move') {
+        xqExecuteMove(data.move, true);
+      } else if (data.type === 'xq_undo') {
+        xqUndo(true);
+      } else if (data.type === 'xq_draw_agree') {
+        xqFinishGame(`🤝 對手 ${p2p.peerName} 提出和局，雙方平手退還本金`, 'draw');
+      } else if (data.type === 'xq_surrender') {
+        xqSurrender(true);
+      } else if (data.type === 'ch_start') {
+        switchView('chess');
+        chStartGame(true, data.bet);
+      } else if (data.type === 'ch_move') {
+        chExecuteMove(data.move, true);
+      } else if (data.type === 'ch_undo') {
+        chUndo(true);
+      } else if (data.type === 'ch_draw_agree') {
+        chFinishGame(`🤝 對手 ${p2p.peerName} 提出和局，雙方平手退還本金`, 'draw');
+      } else if (data.type === 'ch_surrender') {
+        chSurrender(true);
+      } else if (data.type === 'b2_start') {
+        switchView('bigtwo');
+        b2StartGame(data);
+      } else if (data.type === 'b2_play') {
+        b2ExecutePlay(data.seat, data.cards, data.combo, true);
+      } else if (data.type === 'b2_pass') {
+        b2SelectedIndicesClearAndPass(data.seat, true);
+      }
+    }
+
+    function p2pSetupBroadcastChannel(code, role) {
+      try {
+        if (!('BroadcastChannel' in window)) return;
+        if (p2p.bc) { try { p2p.bc.close(); } catch (e) {} }
+        const bc = new BroadcastChannel(`dnpp_room_${code}`);
+        p2p.bc = bc;
+        bc.onmessage = (ev) => {
+          if (!p2p.connected) p2p.transport = 'broadcast';
+          p2pHandleIncoming(ev.data);
+        };
+        if (role === 'guest') {
+          bc.postMessage({ type: 'hello', senderName: appState.profile.name });
+        }
+      } catch (e) {}
+    }
+
+    function p2pBindPeerConn(conn) {
+      p2p.conn = conn;
+      conn.on('open', () => {
+        p2p.transport = 'webrtc';
+        p2p.connected = true;
+        p2pUpdateUI();
+        p2pStartKeepAlive();
+        p2pSend({ type: 'hello' });
+      });
+      conn.on('data', data => {
+        p2pHandleIncoming(data);
+      });
+      conn.on('close', () => {
+        if (p2p.connected && p2p.transport === 'webrtc') {
+          p2p.connected = false;
+          p2pUpdateUI();
+          showToast('WebRTC 直連通道已關閉', 'rose');
+        }
+      });
+    }
+
+    async function p2pCreateRoom() {
+      p2pDisconnect(true);
+      const shortCode = p2pGenerateShortCode();
+      p2p.role = 'host';
+      p2p.roomCode = shortCode;
+      document.getElementById('p2p-my-code').textContent = shortCode;
+      const hintEl = document.getElementById('p2p-invite-ready-hint');
+      const createBtn = document.getElementById('p2p-create-btn');
+      if (hintEl) {
+        hintEl.textContent = '⏳ 正在註冊房間代碼...';
+        hintEl.className = 'text-[11px] text-amber-300';
+      }
+      if (createBtn) createBtn.disabled = true;
+      p2pUpdateUI();
+      sfx.click();
+
+      p2pSetupBroadcastChannel(shortCode, 'host');
+
+      const hasPeerJs = await p2pLoadPeerJS();
+      if (hasPeerJs && window.Peer) {
+        try {
+          const peer = new window.Peer(`dnpp-host-${shortCode}`, {
+            config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
+          });
+          p2p.peer = peer;
+          peer.on('open', () => {
+            if (hintEl) {
+              hintEl.textContent = `✅ 房間 ${shortCode} 已上線！好友輸入此 8 碼即可直接連線`;
+              hintEl.className = 'text-[11px] text-neonEmerald font-bold';
+            }
+            if (createBtn) createBtn.disabled = false;
+          });
+          peer.on('connection', conn => {
+            p2pBindPeerConn(conn);
+          });
+          peer.on('error', () => {
+            if (hintEl) {
+              hintEl.textContent = `✅ 房間 ${shortCode} 已就緒（支援同機分頁直連）`;
+              hintEl.className = 'text-[11px] text-neonEmerald font-bold';
+            }
+            if (createBtn) createBtn.disabled = false;
+          });
+        } catch (e) {
+          if (createBtn) createBtn.disabled = false;
+        }
+      } else {
+        if (hintEl) {
+          hintEl.textContent = `✅ 房間 ${shortCode} 已就緒（同機分頁直連模式）`;
+          hintEl.className = 'text-[11px] text-neonEmerald font-bold';
+        }
+        if (createBtn) createBtn.disabled = false;
+      }
+
+      p2pCopyText(shortCode, `房間 ${shortCode} 已建立並複製代碼！`);
+    }
+
+    async function p2pJoinRoom() {
+      const shortCode = document.getElementById('p2p-join-input').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (shortCode.length < 4) {
+        showToast('請輸入房主的 8 碼英數房間代碼！', 'rose');
+        return;
+      }
+
+      p2pDisconnect(true);
+      p2p.role = 'guest';
+      p2p.roomCode = shortCode;
+      p2pUpdateUI();
+      sfx.click();
+
+      const joinBtn = document.getElementById('p2p-join-btn');
+      if (joinBtn) {
+        joinBtn.disabled = true;
+        joinBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> 正在直連房間中...';
+      }
+
+      // 1. 優先啟動同機/跨分頁直連通道
+      p2pSetupBroadcastChannel(shortCode, 'guest');
+
+      // 2. 透過 WebRTC P2P 自動尋找並直連房主（無需第二次輸入應答碼）
+      const hasPeerJs = await p2pLoadPeerJS();
+      if (hasPeerJs && window.Peer && !p2p.connected) {
+        try {
+          const peer = new window.Peer(undefined, {
+            config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
+          });
+          p2p.peer = peer;
+          peer.on('open', () => {
+            if (p2p.connected) return;
+            const conn = peer.connect(`dnpp-host-${shortCode}`, { reliable: true });
+            p2pBindPeerConn(conn);
+          });
+          peer.on('error', () => {
+            if (!p2p.connected) {
+              showToast('找不到該房間代碼，請確認房主已建立房間且代碼正確！', 'rose');
+            }
+          });
+        } catch (e) {}
+      } else if (!p2p.connected) {
+        showToast('已發送同機直連請求，請確認另一個分頁已建立此房間！', 'blue');
+      }
+
+      setTimeout(() => {
+        if (joinBtn) {
+          joinBtn.disabled = false;
+          joinBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket mr-1"></i> 輸入代碼並直接連線';
+        }
+      }, 2500);
+    }
+
+    function p2pCopyText(value, successMsg) {
+      const temp = document.createElement('input');
+      temp.value = value;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        sfx.chip();
+        showToast(successMsg, 'emerald');
+      } catch (e) {
+        showToast('請手動選取並複製代碼', 'blue');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function p2pCopyRoomCode() {
+      if (!p2p.roomCode) { showToast('請先建立連線房間！', 'rose'); return; }
+      p2pCopyText(p2p.roomCode, `已複製房間代碼 (${p2p.roomCode})！`);
+    }
+
+    function p2pSendPing() {
+      if (p2p.connected) p2pSend({ type: 'ping', ts: Date.now() });
+    }
+
+    function p2pSendChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('p2p-chat-input');
+      const text = input.value.trim();
+      if (!text || !p2p.connected) return;
+      p2pSend({ type: 'chat', text });
+      p2pAppendChat(`${appState.profile.name} (你)`, text, false);
+      input.value = '';
+      sfx.click();
+    }
+
+    function p2pLaunchGame(gameKey) {
+      if (!p2p.connected) return;
+      p2pSend({ type: 'launch_game', game: gameKey });
+      switchView(gameKey);
+      if (gameKey === 'xiangqi') xqStartGame();
+      else if (gameKey === 'chess') chStartGame();
+      else if (gameKey === 'bigtwo') b2StartGame();
+    }
+
+    /* ==========================================================================
+       1. 沙盒安全儲存與狀態管理
        ========================================================================== */
     const memoryStorageFallback = {};
     function safeStorageGet(key) {
       try {
-        return window.localStorage.getItem(key);
-      } catch (e) {
-        return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key) ? memoryStorageFallback[key] : null;
-      }
+        const val = window.localStorage.getItem(key);
+        if (val !== null) return val;
+      } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key) ? memoryStorageFallback[key] : null;
     }
     function safeStorageSet(key, val) {
       memoryStorageFallback[key] = val;
@@ -2196,459 +2584,6 @@
         g2048Start(true);
       }
       sfx.click();
-    }
-
-    /* ==========================================================================
-       7. 原生 WebRTC + BroadcastChannel P2P 短代碼連線引擎
-       ========================================================================== */
-    const p2p = {
-      pc: null,
-      dc: null,
-      bc: null,
-      transport: null,
-      role: null,
-      roomCode: '',
-      fullInviteCode: '',
-      guestAnswerCode: '',
-      peerName: '好友',
-      connected: false,
-      keepAliveTimer: null
-    };
-
-    function p2pGenerateShortCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      return code;
-    }
-
-    function p2pEncodeSignal(shortCode, sdpObj) {
-      const compact = JSON.stringify({ c: shortCode, t: sdpObj.type, s: sdpObj.sdp });
-      const b64 = btoa(unescape(encodeURIComponent(compact))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      return `${shortCode}-${b64}`;
-    }
-
-    function p2pDecodeSignal(rawStr) {
-      const cleaned = rawStr.trim();
-      const dashIdx = cleaned.indexOf('-');
-      if (dashIdx === -1) return { shortCode: cleaned.toUpperCase().replace(/[^A-Z0-9]/g, ''), signal: null };
-      const shortCode = cleaned.slice(0, dashIdx).toUpperCase().replace(/[^A-Z0-9]/g, '');
-      const b64Part = cleaned.slice(dashIdx + 1).replace(/-/g, '+').replace(/_/g, '/');
-      try {
-        const parsed = JSON.parse(decodeURIComponent(escape(atob(b64Part))));
-        return { shortCode, signal: { type: parsed.t, sdp: parsed.s } };
-      } catch (e) {
-        return { shortCode, signal: null };
-      }
-    }
-
-    function p2pAppendChat(sender, text, isSystem = false) {
-      const log = document.getElementById('p2p-chat-log');
-      if (!log) return;
-      const line = document.createElement('div');
-      if (isSystem) {
-        line.className = 'text-amber-300 font-mono text-[11px]';
-        line.textContent = `[系統] ${text}`;
-      } else {
-        line.className = 'text-slate-200';
-        const strong = document.createElement('strong');
-        strong.className = 'accent-text mr-1.5';
-        strong.textContent = `${sender}:`;
-        line.appendChild(strong);
-        line.appendChild(document.createTextNode(text));
-      }
-      log.appendChild(line);
-      log.scrollTop = log.scrollHeight;
-    }
-
-    function p2pUpdateUI() {
-      const pill = document.getElementById('p2p-status-pill');
-      const dot = document.getElementById('p2p-status-dot');
-      const label = document.getElementById('p2p-status-label');
-      const sideBadge = document.getElementById('sidebar-p2p-badge');
-      const banner = document.getElementById('p2p-global-banner');
-      const netInd = document.getElementById('p2p-net-indicator');
-      const connPanel = document.getElementById('p2p-connected-panel');
-      const codeEl = document.getElementById('p2p-my-code');
-
-      if (codeEl && p2p.roomCode) codeEl.textContent = p2p.roomCode;
-
-      if (p2p.connected) {
-        const modeLabel = p2p.transport === 'broadcast' ? '同機分頁直連' : 'WebRTC 直連';
-        const netText = navigator.onLine ? '外網在線 · P2P 已鎖定' : '已斷開外網 · 區網/熱點直連中';
-        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-neonEmerald animate-ping';
-        if (label) label.textContent = `已直連 (${modeLabel}) · 對手：${p2p.peerName}`;
-        if (pill) pill.className = 'px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-neonEmerald/50 text-xs font-bold text-neonEmerald flex items-center gap-2';
-        if (sideBadge) {
-          sideBadge.textContent = 'LIVE';
-          sideBadge.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[9px] font-mono text-neonEmerald';
-        }
-        if (banner) {
-          banner.classList.remove('hidden');
-          document.getElementById('p2p-banner-peer').textContent = p2p.peerName;
-          document.getElementById('p2p-banner-role').textContent = p2p.role === 'host' ? '房主 (先手)' : '訪客 (後手)';
-        }
-        if (netInd) {
-          netInd.innerHTML = `<i class="fa-solid fa-shield-halved mr-1"></i>${netText}`;
-        }
-        if (connPanel) connPanel.classList.remove('hidden');
-      } else {
-        if (dot) dot.className = p2p.roomCode ? 'w-2.5 h-2.5 rounded-full bg-neonGold animate-pulse' : 'w-2.5 h-2.5 rounded-full bg-slate-500';
-        if (label) label.textContent = p2p.roomCode ? `房間 ${p2p.roomCode} 等待好友加入中...` : '尚未連線';
-        if (pill) pill.className = 'px-3.5 py-2 rounded-xl bg-obsidian border border-slate-700 text-xs font-bold text-slate-300 flex items-center gap-2';
-        if (sideBadge) {
-          sideBadge.textContent = p2p.roomCode ? 'WAIT' : 'OFF';
-          sideBadge.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-mono text-slate-400';
-        }
-        if (banner) banner.classList.add('hidden');
-        if (connPanel) connPanel.classList.add('hidden');
-      }
-    }
-
-    window.addEventListener('online', () => {
-      p2pUpdateUI();
-      if (p2p.connected) showToast('網路已恢復，P2P 直連通道持續保持中', 'emerald');
-    });
-
-    window.addEventListener('offline', () => {
-      p2pUpdateUI();
-      if (p2p.connected) {
-        showToast('⚡ 偵測到外網已中斷，P2P 區網/熱點直連依然保持暢通！', 'gold');
-        p2pAppendChat('系統', '偵測到外網已中斷，目前正透過已建立的 P2P 直連通道維持對弈！', true);
-      }
-    });
-
-    function p2pStartKeepAlive() {
-      if (p2p.keepAliveTimer) clearInterval(p2p.keepAliveTimer);
-      p2p.keepAliveTimer = setInterval(() => {
-        if (p2p.connected) p2pSend({ type: 'ping', ts: Date.now(), silent: true });
-      }, 3000);
-    }
-
-    function p2pDisconnect(silent = false) {
-      if (p2p.keepAliveTimer) {
-        clearInterval(p2p.keepAliveTimer);
-        p2p.keepAliveTimer = null;
-      }
-      if (p2p.dc) { try { p2p.dc.close(); } catch (e) {} p2p.dc = null; }
-      if (p2p.pc) { try { p2p.pc.close(); } catch (e) {} p2p.pc = null; }
-      if (p2p.bc) { try { p2p.bc.close(); } catch (e) {} p2p.bc = null; }
-      p2p.connected = false;
-      p2p.transport = null;
-      p2p.role = null;
-      p2p.roomCode = '';
-      p2p.fullInviteCode = '';
-      p2p.guestAnswerCode = '';
-      p2p.peerName = '好友';
-      const codeEl = document.getElementById('p2p-my-code');
-      if (codeEl) codeEl.textContent = '--------';
-      const hostBox = document.getElementById('p2p-host-signal-box');
-      if (hostBox) hostBox.classList.add('hidden');
-      const guestBox = document.getElementById('p2p-guest-answer-box');
-      if (guestBox) guestBox.classList.add('hidden');
-      p2pUpdateUI();
-      if (!silent) {
-        sfx.click();
-        showToast('已斷開 P2P 好友連線', 'blue');
-      }
-    }
-
-    function p2pSend(payload) {
-      if (!p2p.connected && payload.type !== 'hello') return;
-      const packet = { ...payload, senderName: appState.profile.name };
-      if (p2p.transport === 'webrtc' && p2p.dc && p2p.dc.readyState === 'open') {
-        try { p2p.dc.send(JSON.stringify(packet)); } catch (e) {}
-      } else if (p2p.transport === 'broadcast' && p2p.bc) {
-        try { p2p.bc.postMessage(packet); } catch (e) {}
-      }
-    }
-
-    function p2pHandleIncoming(data) {
-      if (!data || typeof data !== 'object') return;
-      if (data.senderName) p2p.peerName = data.senderName;
-
-      if (data.type === 'hello') {
-        p2p.connected = true;
-        p2pUpdateUI();
-        p2pStartKeepAlive();
-        if (p2p.role === 'host') p2pSend({ type: 'hello_ack' });
-        sfx.win();
-        showToast(`🔗 已與「${p2p.peerName}」建立 P2P 直連！`, 'emerald');
-        p2pAppendChat('系統', `已與 ${p2p.peerName} 建立直連！`, true);
-      } else if (data.type === 'hello_ack') {
-        p2p.connected = true;
-        p2pUpdateUI();
-        p2pStartKeepAlive();
-        sfx.win();
-        showToast(`🔗 成功加入「${p2p.peerName}」的房間！`, 'emerald');
-        p2pAppendChat('系統', `已成功連線至房主 ${p2p.peerName}！`, true);
-      } else if (data.type === 'ping') {
-        if (!data.silent) p2pSend({ type: 'pong', ts: data.ts });
-      } else if (data.type === 'pong') {
-        const rtt = Math.max(1, Date.now() - (data.ts || Date.now()));
-        showToast(`⚡ P2P 直連延遲：${rtt} ms`, 'emerald');
-      } else if (data.type === 'chat') {
-        sfx.click();
-        p2pAppendChat(p2p.peerName, data.text, false);
-        if (currentView !== 'p2p') showToast(`💬 ${p2p.peerName}: ${data.text}`, 'blue');
-      } else if (data.type === 'launch_game') {
-        switchView(data.game);
-        showToast(`🎮 房主 ${p2p.peerName} 邀請你進入對局！`, 'gold');
-      } else if (data.type === 'xq_start') {
-        switchView('xiangqi');
-        xqStartGame(true, data.bet);
-      } else if (data.type === 'xq_move') {
-        xqExecuteMove(data.move, true);
-      } else if (data.type === 'xq_undo') {
-        xqUndo(true);
-      } else if (data.type === 'xq_draw_agree') {
-        xqFinishGame(`🤝 對手 ${p2p.peerName} 提出和局，雙方平手退還本金`, 'draw');
-      } else if (data.type === 'xq_surrender') {
-        xqSurrender(true);
-      } else if (data.type === 'ch_start') {
-        switchView('chess');
-        chStartGame(true, data.bet);
-      } else if (data.type === 'ch_move') {
-        chExecuteMove(data.move, true);
-      } else if (data.type === 'ch_undo') {
-        chUndo(true);
-      } else if (data.type === 'ch_draw_agree') {
-        chFinishGame(`🤝 對手 ${p2p.peerName} 提出和局，雙方平手退還本金`, 'draw');
-      } else if (data.type === 'ch_surrender') {
-        chSurrender(true);
-      } else if (data.type === 'b2_start') {
-        switchView('bigtwo');
-        b2StartGame(data);
-      } else if (data.type === 'b2_play') {
-        b2ExecutePlay(data.seat, data.cards, data.combo, true);
-      } else if (data.type === 'b2_pass') {
-        b2SelectedIndicesClearAndPass(data.seat, true);
-      }
-    }
-
-    function p2pSetupBroadcastChannel(code, role) {
-      try {
-        if (!('BroadcastChannel' in window)) return;
-        if (p2p.bc) { try { p2p.bc.close(); } catch (e) {} }
-        const bc = new BroadcastChannel(`dnpp_room_${code}`);
-        p2p.bc = bc;
-        bc.onmessage = (ev) => {
-          if (!p2p.connected) p2p.transport = 'broadcast';
-          p2pHandleIncoming(ev.data);
-        };
-        if (role === 'guest') {
-          bc.postMessage({ type: 'hello', senderName: appState.profile.name });
-        }
-      } catch (e) {}
-    }
-
-    function p2pBindDataChannel(dc) {
-      p2p.dc = dc;
-      dc.onopen = () => {
-        p2p.transport = 'webrtc';
-        p2p.connected = true;
-        p2pUpdateUI();
-        p2pStartKeepAlive();
-        p2pSend({ type: 'hello' });
-      };
-      dc.onmessage = (ev) => {
-        try { p2pHandleIncoming(JSON.parse(ev.data)); } catch (e) {}
-      };
-      dc.onclose = () => {
-        if (p2p.connected && p2p.transport === 'webrtc') {
-          p2p.connected = false;
-          p2pUpdateUI();
-          showToast('WebRTC 直連通道已關閉', 'rose');
-        }
-      };
-    }
-
-    function p2pWaitIceComplete(pc) {
-      return new Promise(resolve => {
-        if (pc.iceGatheringState === 'complete') { resolve(); return; }
-        const timer = setTimeout(resolve, 2200);
-        pc.onicegatheringstatechange = () => {
-          if (pc.iceGatheringState === 'complete') {
-            clearTimeout(timer);
-            resolve();
-          }
-        };
-      });
-    }
-
-    async function p2pCreateRoom() {
-      p2pDisconnect(true);
-      const shortCode = p2pGenerateShortCode();
-      p2p.role = 'host';
-      p2p.roomCode = shortCode;
-      p2p.fullInviteCode = shortCode;
-      document.getElementById('p2p-my-code').textContent = shortCode;
-      const fullInput = document.getElementById('p2p-full-invite-display');
-      const hintEl = document.getElementById('p2p-invite-ready-hint');
-      const createBtn = document.getElementById('p2p-create-btn');
-      if (fullInput) fullInput.value = '';
-      if (hintEl) {
-        hintEl.textContent = '⏳ 正在產生完整連線邀請碼...';
-        hintEl.className = 'text-[11px] text-amber-300';
-      }
-      if (createBtn) createBtn.disabled = true;
-      p2pUpdateUI();
-      sfx.click();
-
-      p2pSetupBroadcastChannel(shortCode, 'host');
-
-      let generatedInvite = '';
-      if (typeof RTCPeerConnection !== 'undefined') {
-        try {
-          const iceServers = navigator.onLine ? [{ urls: 'stun:stun.l.google.com:19302' }] : [];
-          const pc = new RTCPeerConnection({ iceServers });
-          p2p.pc = pc;
-          const dc = pc.createDataChannel('dnpp_game_channel', { ordered: true });
-          p2pBindDataChannel(dc);
-          const offer = await pc.createOffer();
-          await pc.setLocalDescription(offer);
-          await p2pWaitIceComplete(pc);
-          const desc = pc.localDescription || offer;
-          if (desc && desc.sdp) {
-            generatedInvite = p2pEncodeSignal(shortCode, desc);
-          }
-        } catch (e) {}
-      }
-
-      if (!generatedInvite) {
-        generatedInvite = p2pEncodeSignal(shortCode, { type: 'offer', sdp: `local-offline-offer-${shortCode}-${Date.now()}` });
-      }
-
-      p2p.fullInviteCode = generatedInvite;
-      if (fullInput) fullInput.value = generatedInvite;
-      document.getElementById('p2p-host-signal-box').classList.remove('hidden');
-      if (hintEl) {
-        hintEl.textContent = '✅ 邀請碼已就緒！請點「複製完整邀請碼」整串傳給好友（勿只傳 8 碼）';
-        hintEl.className = 'text-[11px] text-neonEmerald font-bold';
-      }
-      if (createBtn) createBtn.disabled = false;
-      p2pCopyText(generatedInvite, `房間 ${shortCode} 已建立並自動複製完整邀請碼！`);
-    }
-
-    async function p2pJoinRoom() {
-      const rawInput = document.getElementById('p2p-join-input').value.trim();
-      if (rawInput.length < 4) {
-        showToast('請貼上房主複製的「完整邀請碼」！', 'rose');
-        return;
-      }
-      const { shortCode, signal } = p2pDecodeSignal(rawInput);
-
-      // 若在同一個視窗直接測試，提示請開兩個視窗/裝置，並仍產生應答碼方便測試
-      const isSameWindowTest = (p2p.role === 'host' && p2p.roomCode === shortCode);
-
-      if (!isSameWindowTest) {
-        p2pDisconnect(true);
-        p2p.role = 'guest';
-        p2p.roomCode = shortCode;
-        p2pUpdateUI();
-        p2pSetupBroadcastChannel(shortCode, 'guest');
-      }
-      sfx.click();
-
-      let answerCode = '';
-      if (signal && signal.sdp && !signal.sdp.startsWith('local-offline-offer-') && typeof RTCPeerConnection !== 'undefined') {
-        try {
-          const iceServers = navigator.onLine ? [{ urls: 'stun:stun.l.google.com:19302' }] : [];
-          const pc = new RTCPeerConnection({ iceServers });
-          if (!isSameWindowTest) p2p.pc = pc;
-          pc.ondatachannel = ev => p2pBindDataChannel(ev.channel);
-          await pc.setRemoteDescription(new RTCSessionDescription(signal));
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          await p2pWaitIceComplete(pc);
-          const ansDesc = pc.localDescription || answer;
-          if (ansDesc && ansDesc.sdp) {
-            answerCode = p2pEncodeSignal(shortCode, ansDesc);
-          }
-        } catch (e) {}
-      }
-
-      if (!answerCode) {
-        answerCode = p2pEncodeSignal(shortCode, { type: 'answer', sdp: `local-offline-answer-${shortCode}-${Date.now()}` });
-      }
-
-      p2p.guestAnswerCode = answerCode;
-      document.getElementById('p2p-guest-answer-text').textContent = answerCode;
-      document.getElementById('p2p-guest-answer-box').classList.remove('hidden');
-
-      if (!signal || !signal.sdp) {
-        showToast('⚠️ 偵測到你只輸入了 8 碼短代碼，已為你產生應答碼；跨裝置請務必貼上房主的「完整邀請碼」！', 'amber');
-      } else {
-        showToast('🎉 已產生應答碼！請點「複製應答碼」回傳給房主', 'gold');
-      }
-    }
-
-    async function p2pHostAcceptAnswer() {
-      const rawAns = document.getElementById('p2p-answer-input').value.trim();
-      if (!rawAns || !p2p.pc) {
-        showToast('請先建立房間並貼上好友回傳的應答碼！', 'rose');
-        return;
-      }
-      const { signal } = p2pDecodeSignal(rawAns);
-      if (!signal) {
-        showToast('應答碼格式不正確！', 'rose');
-        return;
-      }
-      try {
-        await p2p.pc.setRemoteDescription(new RTCSessionDescription(signal));
-        showToast('正在建立 WebRTC 點對點直連通道...', 'blue');
-      } catch (e) {
-        showToast('握手失敗，請重新產生代碼再試一次', 'rose');
-      }
-    }
-
-    function p2pCopyText(value, successMsg) {
-      const temp = document.createElement('input');
-      temp.value = value;
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        document.execCommand('copy');
-        sfx.chip();
-        showToast(successMsg, 'emerald');
-      } catch (e) {
-        showToast('請手動選取並複製代碼', 'blue');
-      }
-      document.body.removeChild(temp);
-    }
-
-    function p2pCopyRoomCode() {
-      if (!p2p.roomCode) { showToast('請先建立連線房間！', 'rose'); return; }
-      p2pCopyText(p2p.fullInviteCode || p2p.roomCode, `已複製房間代碼 (${p2p.roomCode})！`);
-    }
-
-    function p2pCopyAnswerCode() {
-      if (!p2p.guestAnswerCode) return;
-      p2pCopyText(p2p.guestAnswerCode, '已複製應答碼！請回傳給房主');
-    }
-
-    function p2pSendPing() {
-      if (p2p.connected) p2pSend({ type: 'ping', ts: Date.now() });
-    }
-
-    function p2pSendChat(e) {
-      e.preventDefault();
-      const input = document.getElementById('p2p-chat-input');
-      const text = input.value.trim();
-      if (!text || !p2p.connected) return;
-      p2pSend({ type: 'chat', text });
-      p2pAppendChat(`${appState.profile.name} (你)`, text, false);
-      input.value = '';
-      sfx.click();
-    }
-
-    function p2pLaunchGame(gameKey) {
-      if (!p2p.connected) return;
-      p2pSend({ type: 'launch_game', game: gameKey });
-      switchView(gameKey);
-      if (gameKey === 'xiangqi') xqStartGame();
-      else if (gameKey === 'chess') chStartGame();
-      else if (gameKey === 'bigtwo') b2StartGame();
     }
 
     /* ==========================================================================
