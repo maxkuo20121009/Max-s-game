@@ -87,6 +87,43 @@
     .fx-pulse { animation: pulse 1.8s infinite; }
     .fx-aurora { animation: auroraSpin 5s infinite linear; }
 
+    /* 遊戲大廳與登入頁動態視覺特效 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+      50% { transform: translateY(-10px) rotate(calc(var(--rot, 0deg) + 3deg)); }
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-float-card {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 26s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+    .game-card-arcade {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .game-card-arcade:hover {
+      transform: translateY(-5px) scale(1.015);
+      box-shadow: 0 14px 32px rgba(var(--accent-rgb), 0.22);
+    }
+    .game-card-arcade::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.06) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
     /* 撲克牌樣式 */
     .playing-card {
       width: 66px;
@@ -147,53 +184,97 @@
 
   <!-- ==================== 0. 會員登入 / 註冊 / 訪客閘門 ==================== -->
   <div id="auth-gate" class="fixed inset-0 z-50 bg-obsidian/95 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
-    <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-2 glass-panel rounded-3xl overflow-hidden shadow-2xl border border-slate-800">
-      <!-- 左側品牌視覺 -->
-      <div class="p-7 sm:p-10 bg-gradient-to-br from-slate-900 via-obsidian to-slate-950 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
-        <div class="space-y-4">
-          <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl accent-bg-soft border text-xs font-bold">
-            <i class="fa-solid fa-gem"></i> DARK NEON POKER PALACE
+    <!-- 背景動態霓虹光球與懸浮卡牌裝飾 -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-sky-500/15 blur-3xl"></div>
+      <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-purple-600/15 blur-3xl"></div>
+      <div class="hidden sm:flex animate-float-card absolute top-10 left-[8%] w-16 h-24 rounded-2xl bg-slate-900/80 border border-sky-400/30 items-center justify-center text-sky-300 font-mono font-black text-xl shadow-2xl" style="--rot:-12deg;">A♠</div>
+      <div class="hidden sm:flex animate-float-card absolute bottom-12 left-[14%] w-16 h-24 rounded-2xl bg-slate-900/80 border border-amber-400/30 items-center justify-center text-neonGold font-mono font-black text-xl shadow-2xl" style="--rot:10deg; animation-delay: 1.2s;">2♥</div>
+      <div class="hidden sm:flex animate-float-card absolute top-14 right-[10%] w-16 h-24 rounded-2xl bg-slate-900/80 border border-rose-500/30 items-center justify-center text-rose-400 font-serif font-black text-2xl shadow-2xl" style="--rot:14deg; animation-delay: 0.7s;">帥</div>
+      <div class="hidden sm:flex animate-float-card absolute bottom-14 right-[12%] w-16 h-24 rounded-2xl bg-slate-900/80 border border-purple-500/30 items-center justify-center text-neonPurple text-2xl shadow-2xl" style="--rot:-8deg; animation-delay: 1.8s;"><i class="fa-solid fa-chess-knight"></i></div>
+    </div>
+
+    <div class="relative z-10 max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 glass-panel rounded-3xl overflow-hidden shadow-[0_0_60px_rgba(56,189,248,0.18)] border border-slate-700/80">
+      <!-- 左側電競俱樂部主視覺 -->
+      <div class="lg:col-span-7 p-7 sm:p-10 bg-gradient-to-br from-slate-900/95 via-obsidian to-slate-950 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800 relative overflow-hidden">
+        <div class="space-y-5 relative z-10">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full accent-bg-soft border text-xs font-black tracking-wider">
+              <i class="fa-solid fa-crown text-neonGold"></i> NEON POKER & CHESS ARENA
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono font-bold text-neonEmerald">
+              <span class="w-2 h-2 rounded-full bg-neonEmerald animate-ping"></span> 11 款遊戲全開
+            </span>
           </div>
-          <h1 class="text-3xl sm:text-4xl font-black text-white leading-tight">
-            歡迎回來，<br>你的<span class="accent-text">牌桌與棋局</span>在等你。
+
+          <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">
+            暗夜霓虹<br>
+            <span class="bg-gradient-to-r from-sky-400 via-purple-400 to-amber-300 bg-clip-text text-transparent">撲克與棋藝殿堂</span>
           </h1>
-          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            登入或免註冊訪客進入，即可同步籌碼餘額、LV.1~100 等級經驗、7 日簽到連勝、個人頭像外觀，並透過英數代碼與好友點對點連線對奕！
+
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-lg">
+            踏入賽博霓虹娛樂城！從台灣大老二、德州撲克單挑、華人象棋到街機 2048 與賽博小恐龍，支援 <strong class="text-neonBlue">8 碼英數代碼好友 P2P 直連對奕</strong>！
           </p>
+
+          <!-- 精選遊戲預覽膠囊 -->
+          <div class="grid grid-cols-3 gap-2.5 pt-1">
+            <div class="p-3 rounded-2xl bg-slate-900/90 border border-amber-500/30 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-neonGold font-mono font-black text-sm">2♠</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">HOT</span>
+              </div>
+              <div class="text-xs font-black text-white">台灣大老二</div>
+              <div class="text-[10px] text-slate-400">支援好友同桌</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-900/90 border border-rose-500/30 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-rose-400 font-serif font-black text-sm">帥 vs 將</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">PVP</span>
+              </div>
+              <div class="text-xs font-black text-white">象棋 / 西洋棋</div>
+              <div class="text-[10px] text-slate-400">代碼連線對決</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-900/90 border border-purple-500/30 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-neonPurple text-sm"><i class="fa-solid fa-dragon"></i></span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">ARCADE</span>
+              </div>
+              <div class="text-xs font-black text-white">2048 & 小恐龍</div>
+              <div class="text-[10px] text-slate-400">高分衝榜挑戰</div>
+            </div>
+          </div>
         </div>
-        <div class="space-y-2.5 pt-6 text-xs text-slate-300">
-          <div class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-neonEmerald"></i> 集結大老二、21點、德州撲克、象棋與西洋棋</div>
-          <div class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-neonBlue"></i> 支援 8 碼英數房間代碼 P2P 連線（斷網仍可保持直連）</div>
-          <div class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-neonGold"></i> 每局完賽固定發放 +$300 籌碼，升級解鎖命運大轉盤</div>
+
+        <!-- 底部殿堂福利亮點 -->
+        <div class="mt-6 pt-4 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-coins text-neonGold"></i> 新手禮金 <strong class="text-neonGold">$10,000</strong></span>
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-gift text-neonBlue"></i> 每局完賽 <strong class="text-neonBlue">+$300</strong></span>
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-dharmachakra text-neonPurple"></i> 升級解鎖轉盤</span>
         </div>
       </div>
 
       <!-- 右側登入表單 -->
-      <div class="p-7 sm:p-10 flex flex-col justify-center space-y-5">
+      <div class="lg:col-span-5 p-7 sm:p-9 flex flex-col justify-center space-y-4 bg-obsidian/75">
         <div>
-          <h2 id="auth-title" class="text-2xl font-black text-white">登入你的帳號</h2>
+          <div class="text-[10px] font-mono accent-text uppercase tracking-widest mb-1">PLAYER ACCESS GATE</div>
+          <h2 id="auth-title" class="text-2xl font-black text-white">進入遊戲殿堂</h2>
           <p class="text-xs text-slate-400 mt-1">
-            <span id="auth-switch-hint">還沒有帳號？</span>
-            <button type="button" onclick="toggleAuthMode()" id="auth-switch-btn" class="accent-text font-bold hover:underline ml-1">立即註冊</button>
+            <span id="auth-switch-hint">還沒有專屬存檔帳號？</span>
+            <button type="button" onclick="toggleAuthMode()" id="auth-switch-btn" class="accent-text font-bold hover:underline ml-1">立即免費註冊</button>
           </p>
         </div>
 
-        <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-[11px] text-sky-200 leading-relaxed">
-          <i class="fa-solid fa-shield-halved text-neonBlue mr-1"></i>
-          <strong>本機娛樂模擬器：</strong>密碼採用 PBKDF2-SHA256 鹽值金鑰派生儲存；亦可直接點選下方「訪客模式」免註冊體驗全部 11 款遊戲。
-        </div>
-
-        <form onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+        <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">殿堂帳號</label>
-            <input id="auth-account" type="text" autocomplete="username" placeholder="請輸入帳號 (例如 User)"
-              class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 focus:border-neonBlue text-sm text-white focus:outline-none">
+            <label class="block text-xs font-bold text-slate-300 mb-1">玩家帳號</label>
+            <input id="auth-account" type="text" autocomplete="username" placeholder="輸入帳號 (例如 PlayerOne)"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-neonBlue text-sm text-white focus:outline-none">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">通行密碼</label>
             <div class="relative">
-              <input id="auth-password" type="password" autocomplete="current-password" placeholder="請輸入密碼 (註冊至少 8 碼)"
-                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 focus:border-neonBlue text-sm text-white pr-10 focus:outline-none">
+              <input id="auth-password" type="password" autocomplete="current-password" placeholder="輸入密碼 (註冊至少 8 碼)"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-neonBlue text-sm text-white pr-10 focus:outline-none">
               <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
                 <i id="auth-eye-icon" class="fa-solid fa-eye"></i>
               </button>
@@ -201,24 +282,34 @@
           </div>
           <div id="auth-confirm-wrap" class="hidden">
             <label class="block text-xs font-bold text-slate-300 mb-1">確認密碼</label>
-            <input id="auth-password-confirm" type="password" autocomplete="new-password" placeholder="請再次輸入相同密碼"
-              class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 focus:border-neonBlue text-sm text-white focus:outline-none">
+            <input id="auth-password-confirm" type="password" autocomplete="new-password" placeholder="再次輸入相同密碼"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-neonBlue text-sm text-white focus:outline-none">
           </div>
           <div id="auth-error-msg" class="hidden text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
 
-          <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-xl accent-bg font-black text-sm hover:brightness-110 transition accent-shadow">
-            登入殿堂
+          <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl accent-bg font-black text-sm hover:brightness-110 transition accent-shadow flex items-center justify-center gap-2">
+            <i class="fa-solid fa-play"></i> 登入並開始遊戲
           </button>
         </form>
 
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button type="button" onclick="quickDemoLogin()" class="py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-neonBlue transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-bolt"></i> 體驗帳號 (Demo)
+        <div class="relative py-1 flex items-center justify-center">
+          <div class="border-t border-slate-800 w-full"></div>
+          <span class="bg-obsidian px-2.5 text-[10px] font-mono text-slate-500 uppercase">免註冊快速開玩</span>
+          <div class="border-t border-slate-800 w-full"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="quickDemoLogin()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500/20 to-purple-500/20 hover:from-sky-500/30 hover:to-purple-500/30 border border-sky-400/40 text-xs font-black text-sky-200 transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-bolt text-neonGold"></i> 一鍵體驗帳號
           </button>
           <button type="button" onclick="enterGuestMode()" class="py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-user-secret"></i> 訪客模式進入
+            <i class="fa-solid fa-gamepad text-neonEmerald"></i> 訪客直接進大廳
           </button>
         </div>
+
+        <p class="text-[10px] text-slate-500 text-center leading-relaxed">
+          本機娛樂模擬器 · 密碼經 PBKDF2-SHA256 鹽值雜湊保護
+        </p>
       </div>
     </div>
   </div>
@@ -391,28 +482,70 @@
       </div>
 
       <!-- ==================== VIEW: 遊戲大廳 (LOBBY) ==================== -->
-      <section id="view-lobby" class="game-view space-y-7">
-        <!-- 頂部 Hero 橫幅 -->
-        <div class="glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden">
-          <div class="relative z-10 max-w-2xl space-y-3">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full accent-bg-soft border text-xs font-bold">
-              <i class="fa-solid fa-sparkles"></i> 11 款全能撲克 · 策略棋藝 · 經典街機
-            </span>
-            <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">
-              暗夜霓虹撲克殿堂
+      <section id="view-lobby" class="game-view space-y-6">
+        <!-- 即時殿堂賽況跑馬燈 -->
+        <div class="glass-panel rounded-2xl px-4 py-2 border border-slate-800/90 overflow-hidden flex items-center gap-3">
+          <span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-400 font-mono font-black text-[10px] shrink-0 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span> LIVE 戰報
+          </span>
+          <div class="overflow-hidden flex-1">
+            <div class="animate-marquee text-xs text-slate-300 font-medium gap-10">
+              <span>🏆 殿堂公告：每局完賽固定發放 <strong class="text-neonGold">+$300 籌碼</strong> 與經驗值！</span>
+              <span>🔥 台灣大老二：支援梅花 3 先攻、同花順與鐵支完整階級壓制！</span>
+              <span>🔗 好友代碼連線：輸入 8 碼英數房間代碼即可點對點直連下象棋、西洋棋與大老二！</span>
+              <span>🎡 升級福利：每升 1 級免費獲得 1 次「命運大轉盤」，最高贏取 <strong class="text-neonGold">+10,000 籌碼</strong>！</span>
+              <span>🏆 殿堂公告：每局完賽固定發放 <strong class="text-neonGold">+$300 籌碼</strong> 與經驗值！</span>
+              <span>🔥 台灣大老二：支援梅花 3 先攻、同花順與鐵支完整階級壓制！</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 頂部電競主舞台橫幅 -->
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden border border-slate-700/70 bg-gradient-to-br from-slate-900/95 via-obsidian to-slate-950">
+          <!-- 右側裝飾卡牌與光環 -->
+          <div class="pointer-events-none hidden md:flex items-center gap-3 absolute right-8 top-1/2 -translate-y-1/2 opacity-90">
+            <div class="animate-float-card w-20 h-28 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 border-2 border-amber-400/50 flex flex-col items-center justify-center shadow-[0_0_30px_rgba(251,191,36,0.25)]" style="--rot:-10deg;">
+              <span class="font-mono font-black text-2xl text-neonGold">A♠</span>
+              <span class="text-[9px] font-mono text-amber-300/80 mt-1">ROYAL</span>
+            </div>
+            <div class="animate-float-card w-20 h-28 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 border-2 border-sky-400/50 flex flex-col items-center justify-center shadow-[0_0_30px_rgba(56,189,248,0.25)]" style="--rot:8deg; animation-delay: 1s;">
+              <span class="font-serif font-black text-3xl text-rose-400">帥</span>
+              <span class="text-[9px] font-mono text-sky-300/80 mt-1">CHESS</span>
+            </div>
+            <div class="animate-float-card w-20 h-28 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 border-2 border-purple-400/50 flex flex-col items-center justify-center shadow-[0_0_30px_rgba(168,85,247,0.25)]" style="--rot:-4deg; animation-delay: 2s;">
+              <span class="font-mono font-black text-lg text-neonPurple">2048</span>
+              <span class="text-[9px] font-mono text-purple-300/80 mt-1">ARCADE</span>
+            </div>
+          </div>
+
+          <div class="relative z-10 max-w-xl space-y-3.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full accent-bg-soft border text-xs font-black">
+                <i class="fa-solid fa-fire-flame-curved"></i> 旗艦級娛樂對戰大廳
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] font-mono font-bold text-neonGold">
+                LV.<span class="sync-level">1</span> 玩家在線
+              </span>
+            </div>
+
+            <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+              準備好開局了嗎？<br>
+              <span class="bg-gradient-to-r from-sky-400 via-purple-400 to-amber-300 bg-clip-text text-transparent">挑選你的專屬戰場</span>
             </h1>
+
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              每局完賽固定發放 <strong class="text-neonGold">+$300 籌碼</strong> 與經驗值，升級立即解鎖命運大轉盤！支援輸入 8 碼英數代碼與好友點對點連線對奕。
+              支援單人挑戰智能 AI，或透過 <strong class="text-neonBlue">8 碼英數代碼</strong> 與好友建立點對點直連（斷網仍可保持連線）！
             </p>
-            <div class="flex flex-wrap gap-2.5 pt-2">
+
+            <div class="flex flex-wrap gap-2.5 pt-1">
               <button onclick="switchDashboardTab('p2p')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-neonBlue to-neonPurple text-obsidian font-black text-sm hover:brightness-110 transition flex items-center gap-2 accent-shadow">
-                <i class="fa-solid fa-link"></i> 好友英數代碼連線對奕
+                <i class="fa-solid fa-wifi"></i> 好友代碼連線對奕
               </button>
-              <button onclick="switchView('bigtwo')" class="px-5 py-3 rounded-xl bg-neonGold text-obsidian font-bold text-sm hover:brightness-110 transition flex items-center gap-2">
-                <i class="fa-solid fa-fire"></i> 台灣大老二
+              <button onclick="launchRandomGame()" class="px-5 py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-white font-black text-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-dice text-neonGold"></i> 隨機快速開局
               </button>
-              <button onclick="switchView('xiangqi')" class="px-5 py-3 rounded-xl accent-bg font-bold text-sm hover:brightness-110 transition flex items-center gap-2">
-                <i class="fa-solid fa-chess-board"></i> 華人象棋
+              <button onclick="openWheelModal()" class="px-4 py-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-neonGold font-black text-sm transition flex items-center gap-2">
+                <span>🎡</span> 轉盤 (<span class="sync-wheel-count">0</span>)
               </button>
             </div>
           </div>
@@ -420,123 +553,181 @@
 
         <!-- 撲克遊戲區 -->
         <div class="space-y-3">
-          <h2 class="text-sm font-black text-slate-300 uppercase tracking-wider flex items-center gap-2">
-            <i class="fa-solid fa-suit-spade text-neonBlue"></i> 經典撲克牌桌 (5 款)
-          </h2>
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-slate-200 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-neonBlue flex items-center justify-center text-xs"><i class="fa-solid fa-spade"></i></span>
+              經典撲克牌桌 (5 款)
+            </h2>
+            <span class="text-[11px] font-mono text-slate-400">HIGH STAKES & MULTIPLAYER</span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div onclick="switchView('bigtwo')" class="glass-panel rounded-2xl p-5 hover:border-neonGold/60 cursor-pointer transition group space-y-2.5">
+            <div onclick="switchView('bigtwo')" class="game-card-arcade glass-panel rounded-2xl p-5 border-amber-500/30 hover:border-neonGold cursor-pointer group space-y-3">
               <div class="flex items-center justify-between">
-                <span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-neonGold flex items-center justify-center font-black">2♠</span>
-                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-neonEmerald text-[10px] font-bold">支援好友連線</span>
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/25 to-orange-500/10 border border-amber-400/40 text-neonGold flex items-center justify-center font-black text-lg shadow-inner">2♠</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-neonEmerald text-[10px] font-black">好友連線</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-neonGold text-[10px] font-black">熱門</span>
+                </div>
               </div>
-              <h3 class="font-black text-base text-white group-hover:text-neonGold transition">台灣大老二 (Big Two)</h3>
-              <p class="text-xs text-slate-400">梅花 3 先攻、老二與剩 8 張雙倍賠付、同花順與鐵支完整階級壓制。</p>
+              <div>
+                <h3 class="font-black text-base text-white group-hover:text-neonGold transition flex items-center justify-between">
+                  <span>台灣大老二 (Big Two)</span>
+                  <i class="fa-solid fa-chevron-right text-xs opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition"></i>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">梅花 3 先攻、老二與剩 8 張雙倍賠付、同花順與鐵支完整階級壓制。</p>
+              </div>
             </div>
 
-            <div onclick="switchView('blackjack')" class="glass-panel rounded-2xl p-5 hover:border-neonBlue/60 cursor-pointer transition group space-y-2.5">
+            <div onclick="switchView('blackjack')" class="game-card-arcade glass-panel rounded-2xl p-5 border-sky-500/25 hover:border-neonBlue cursor-pointer group space-y-3">
               <div class="flex items-center justify-between">
-                <span class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 text-neonBlue flex items-center justify-center font-black">21</span>
-                <span class="text-[10px] font-mono text-slate-400">Blackjack 1.5x</span>
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400/25 to-blue-600/10 border border-sky-400/40 text-neonBlue flex items-center justify-center font-black text-lg">21</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-[10px] font-mono font-bold text-neonBlue">BLACKJACK 1.5X</span>
               </div>
-              <h3 class="font-black text-base text-white group-hover:text-neonBlue transition">霓虹 21 點 (Blackjack)</h3>
-              <p class="text-xs text-slate-400">支援要牌、停牌與雙倍下注 (Double Down)，莊家 17 點必須停牌。</p>
+              <div>
+                <h3 class="font-black text-base text-white group-hover:text-neonBlue transition flex items-center justify-between">
+                  <span>霓虹 21 點 (Blackjack)</span>
+                  <i class="fa-solid fa-chevron-right text-xs opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition"></i>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">支援要牌、停牌與雙倍下注 (Double Down)，莊家 17 點必須停牌。</p>
+              </div>
             </div>
 
-            <div onclick="switchView('holdem')" class="glass-panel rounded-2xl p-5 hover:border-neonPurple/60 cursor-pointer transition group space-y-2.5">
+            <div onclick="switchView('holdem')" class="game-card-arcade glass-panel rounded-2xl p-5 border-purple-500/25 hover:border-neonPurple cursor-pointer group space-y-3">
               <div class="flex items-center justify-between">
-                <span class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 text-neonPurple flex items-center justify-center font-black">A♥</span>
-                <span class="text-[10px] font-mono text-slate-400">Heads-Up</span>
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500/25 to-pink-500/10 border border-purple-400/40 text-neonPurple flex items-center justify-center font-black text-lg">A♥</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-[10px] font-mono font-bold text-neonPurple">HEADS-UP</span>
               </div>
-              <h3 class="font-black text-base text-white group-hover:text-neonPurple transition">德州撲克單挑 (Hold'em)</h3>
-              <p class="text-xs text-slate-400">翻牌、轉牌、河牌四輪心理博弈，支援全下 (All-In) 與七選五最強牌型判定。</p>
+              <div>
+                <h3 class="font-black text-base text-white group-hover:text-neonPurple transition flex items-center justify-between">
+                  <span>德州撲克單挑 (Hold'em)</span>
+                  <i class="fa-solid fa-chevron-right text-xs opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition"></i>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">翻牌、轉牌、河牌四輪心理博弈，支援加注與七選五最強牌型判定。</p>
+              </div>
             </div>
 
-            <div onclick="switchView('videopoker')" class="glass-panel rounded-2xl p-5 hover:border-neonEmerald/60 cursor-pointer transition group space-y-2.5">
+            <div onclick="switchView('videopoker')" class="game-card-arcade glass-panel rounded-2xl p-5 border-emerald-500/25 hover:border-neonEmerald cursor-pointer group space-y-3">
               <div class="flex items-center justify-between">
-                <span class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-neonEmerald flex items-center justify-center font-black">J+</span>
-                <span class="text-[10px] font-mono text-slate-400">250x 大獎</span>
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-teal-500/10 border border-emerald-400/40 text-neonEmerald flex items-center justify-center font-black text-lg">J+</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono font-bold text-neonEmerald">MAX 250X</span>
               </div>
-              <h3 class="font-black text-base text-white group-hover:text-neonEmerald transition">傑克高手視訊撲克</h3>
-              <p class="text-xs text-slate-400">自由保留 (HOLD) 關鍵手牌並換牌一次，對子 J 以上即獲派彩。</p>
+              <div>
+                <h3 class="font-black text-base text-white group-hover:text-neonEmerald transition flex items-center justify-between">
+                  <span>傑克高手視訊撲克</span>
+                  <i class="fa-solid fa-chevron-right text-xs opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition"></i>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">自由保留 (HOLD) 關鍵手牌並換牌一次，對子 J 以上即獲派彩。</p>
+              </div>
             </div>
 
-            <div onclick="switchView('highlow')" class="glass-panel rounded-2xl p-5 hover:border-rose-500/60 cursor-pointer transition group space-y-2.5">
+            <div onclick="switchView('highlow')" class="game-card-arcade glass-panel rounded-2xl p-5 border-rose-500/25 hover:border-rose-400 cursor-pointer group space-y-3">
               <div class="flex items-center justify-between">
-                <span class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center font-black">▲▼</span>
-                <span class="text-[10px] font-mono text-slate-400">連勝翻倍</span>
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500/25 to-orange-500/10 border border-rose-400/40 text-rose-400 flex items-center justify-center font-black text-base">▲▼</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-[10px] font-mono font-bold text-rose-300">STREAK 1.35X</span>
               </div>
-              <h3 class="font-black text-base text-white group-hover:text-rose-400 transition">高低牌連勝挑戰 (High-Low)</h3>
-              <p class="text-xs text-slate-400">預測下一張牌比目前更大或更小，連勝倍率不斷疊加，隨時見好就收！</p>
+              <div>
+                <h3 class="font-black text-base text-white group-hover:text-rose-400 transition flex items-center justify-between">
+                  <span>高低牌連勝挑戰 (High-Low)</span>
+                  <i class="fa-solid fa-chevron-right text-xs opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition"></i>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">預測下一張牌比目前更大或更小，連勝倍率不斷疊加，隨時見好就收！</p>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- 策略棋藝區 -->
         <div class="space-y-3">
-          <h2 class="text-sm font-black text-slate-300 uppercase tracking-wider flex items-center gap-2">
-            <i class="fa-solid fa-chess text-rose-400"></i> 雙人策略棋藝 (2 款 · 支援 AI 與好友連線)
-          </h2>
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-slate-200 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs"><i class="fa-solid fa-chess"></i></span>
+              雙人策略棋藝 (2 款 · 支援 AI 與好友連線)
+            </h2>
+            <span class="text-[11px] font-mono text-slate-400">2X WINNER PAYOUT</span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div onclick="switchView('xiangqi')" class="glass-panel rounded-2xl p-5 hover:border-rose-500/60 cursor-pointer transition group space-y-2.5">
+            <div onclick="switchView('xiangqi')" class="game-card-arcade glass-panel rounded-2xl p-5 border-rose-500/30 hover:border-rose-400 cursor-pointer group space-y-3">
               <div class="flex items-center justify-between">
-                <span class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 font-serif font-black text-xl flex items-center justify-center">帥</span>
-                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-neonEmerald text-[10px] font-bold">AI / 好友雙模式</span>
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500/25 to-amber-500/10 border border-rose-400/40 text-rose-400 font-serif font-black text-2xl flex items-center justify-center">帥</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-neonEmerald text-[10px] font-black">AI / 好友代碼雙模式</span>
               </div>
-              <h3 class="font-black text-base text-white group-hover:text-rose-400 transition">華人象棋 (Xiangqi)</h3>
-              <p class="text-xs text-slate-400">9×10 楚河漢界棋盤，完整蹩馬腿、塞象眼、將帥照面、和局與投降功能。</p>
+              <div>
+                <h3 class="font-black text-base text-white group-hover:text-rose-400 transition flex items-center justify-between">
+                  <span>華人象棋 (Xiangqi)</span>
+                  <i class="fa-solid fa-chevron-right text-xs opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition"></i>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">9×10 楚河漢界棋盤，完整蹩馬腿、塞象眼、將帥照面、和局與投降功能。</p>
+              </div>
             </div>
 
-            <div onclick="switchView('chess')" class="glass-panel rounded-2xl p-5 hover:border-neonPurple/60 cursor-pointer transition group space-y-2.5">
+            <div onclick="switchView('chess')" class="game-card-arcade glass-panel rounded-2xl p-5 border-purple-500/30 hover:border-neonPurple cursor-pointer group space-y-3">
               <div class="flex items-center justify-between">
-                <span class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 text-neonPurple text-xl flex items-center justify-center"><i class="fa-solid fa-chess-knight"></i></span>
-                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-neonEmerald text-[10px] font-bold">AI / 好友雙模式</span>
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500/25 to-indigo-500/10 border border-purple-400/40 text-neonPurple text-2xl flex items-center justify-center"><i class="fa-solid fa-chess-knight"></i></span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-neonEmerald text-[10px] font-black">AI / 好友代碼雙模式</span>
               </div>
-              <h3 class="font-black text-base text-white group-hover:text-neonPurple transition">西洋棋 (International Chess)</h3>
-              <p class="text-xs text-slate-400">8×8 棋盤，支援王車易位、吃過路兵、兵升變皇后、請求和局與投降。</p>
+              <div>
+                <h3 class="font-black text-base text-white group-hover:text-neonPurple transition flex items-center justify-between">
+                  <span>西洋棋 (International Chess)</span>
+                  <i class="fa-solid fa-chevron-right text-xs opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition"></i>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">8×8 棋盤，支援王車易位、吃過路兵、兵升變皇后、請求和局與投降。</p>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- 經典街機區 -->
         <div class="space-y-3">
-          <h2 class="text-sm font-black text-slate-300 uppercase tracking-wider flex items-center gap-2">
-            <i class="fa-solid fa-joystick text-neonEmerald"></i> 賽博霓虹街機 (4 款)
-          </h2>
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-slate-200 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-neonEmerald flex items-center justify-center text-xs"><i class="fa-solid fa-joystick"></i></span>
+              賽博霓虹街機 (4 款)
+            </h2>
+            <span class="text-[11px] font-mono text-slate-400">HIGH SCORE CHALLENGE</span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div onclick="switchView('tetris')" class="glass-panel rounded-2xl p-4 hover:border-neonBlue/60 cursor-pointer transition group space-y-2">
+            <div onclick="switchView('tetris')" class="game-card-arcade glass-panel rounded-2xl p-4 border-sky-500/25 hover:border-neonBlue cursor-pointer group space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="text-neonBlue text-lg"><i class="fa-solid fa-cubes"></i></span>
-                <span class="text-[10px] font-mono text-slate-400">最高 <span id="lobby-tetris-best">0</span></span>
+                <span class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 text-neonBlue text-lg flex items-center justify-center"><i class="fa-solid fa-cubes"></i></span>
+                <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono text-neonBlue">BEST <strong id="lobby-tetris-best">0</strong></span>
               </div>
-              <h3 class="font-bold text-sm text-white group-hover:text-neonBlue">霓虹俄羅斯方塊</h3>
-              <p class="text-[11px] text-slate-400">幽靈落點投影、硬降與消行獎勵。</p>
+              <div>
+                <h3 class="font-black text-sm text-white group-hover:text-neonBlue">霓虹俄羅斯方塊</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">硬降與多行消除累積高分。</p>
+              </div>
             </div>
 
-            <div onclick="switchView('snake')" class="glass-panel rounded-2xl p-4 hover:border-neonEmerald/60 cursor-pointer transition group space-y-2">
+            <div onclick="switchView('snake')" class="game-card-arcade glass-panel rounded-2xl p-4 border-emerald-500/25 hover:border-neonEmerald cursor-pointer group space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="text-neonEmerald text-lg"><i class="fa-solid fa-worm"></i></span>
-                <span class="text-[10px] font-mono text-slate-400">最高 <span id="lobby-snake-best">0</span></span>
+                <span class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-neonEmerald text-lg flex items-center justify-center"><i class="fa-solid fa-worm"></i></span>
+                <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono text-neonEmerald">BEST <strong id="lobby-snake-best">0</strong></span>
               </div>
-              <h3 class="font-bold text-sm text-white group-hover:text-neonEmerald">賽博霓虹貪吃蛇</h3>
-              <p class="text-[11px] text-slate-400">方向鍵與滑動手勢控制吞噬能量核。</p>
+              <div>
+                <h3 class="font-black text-sm text-white group-hover:text-neonEmerald">賽博霓虹貪吃蛇</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">方向鍵與滑動手勢吞噬能量核。</p>
+              </div>
             </div>
 
-            <div onclick="switchView('g2048')" class="glass-panel rounded-2xl p-4 hover:border-neonGold/60 cursor-pointer transition group space-y-2">
+            <div onclick="switchView('g2048')" class="game-card-arcade glass-panel rounded-2xl p-4 border-amber-500/25 hover:border-neonGold cursor-pointer group space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="text-neonGold font-mono font-black text-sm">2048</span>
-                <span class="text-[10px] font-mono text-slate-400">最高 <span id="lobby-2048-best">0</span></span>
+                <span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 text-neonGold font-mono font-black text-xs flex items-center justify-center">2048</span>
+                <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono text-neonGold">BEST <strong id="lobby-2048-best">0</strong></span>
               </div>
-              <h3 class="font-bold text-sm text-white group-hover:text-neonGold">霓虹數字合成 2048</h3>
-              <p class="text-[11px] text-slate-400">合併同數字方塊衝刺 2048 高分。</p>
+              <div>
+                <h3 class="font-black text-sm text-white group-hover:text-neonGold">霓虹數字合成 2048</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">合併同數字方塊衝刺 2048 高分。</p>
+              </div>
             </div>
 
-            <div onclick="switchView('dino')" class="glass-panel rounded-2xl p-4 hover:border-neonPurple/60 cursor-pointer transition group space-y-2">
+            <div onclick="switchView('dino')" class="game-card-arcade glass-panel rounded-2xl p-4 border-purple-500/25 hover:border-neonPurple cursor-pointer group space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="text-neonPurple text-lg"><i class="fa-solid fa-dragon"></i></span>
-                <span class="text-[10px] font-mono text-slate-400">最高 <span id="lobby-dino-best">0</span></span>
+                <span class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-400/30 text-neonPurple text-lg flex items-center justify-center"><i class="fa-solid fa-dragon"></i></span>
+                <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono text-neonPurple">BEST <strong id="lobby-dino-best">0</strong></span>
               </div>
-              <h3 class="font-bold text-sm text-white group-hover:text-neonPurple">賽博霓虹小恐龍</h3>
-              <p class="text-[11px] text-slate-400">跳躍仙人掌與低姿閃避飛翼龍！</p>
+              <div>
+                <h3 class="font-black text-sm text-white group-hover:text-neonPurple">賽博霓虹小恐龍</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">跳躍仙人掌與低姿閃避飛翼龍！</p>
+              </div>
             </div>
           </div>
         </div>
@@ -1208,10 +1399,12 @@
           </div>
           <div class="flex items-center gap-3">
             <span class="font-mono text-xs text-neonGold">分數：<strong id="g2048-score">0</strong></span>
+            <button onclick="g2048FinishAndClaim()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">結算領獎</button>
             <button onclick="g2048Start()" class="px-4 py-2 rounded-xl bg-neonGold text-obsidian font-black text-xs">重新開始</button>
           </div>
         </div>
         <div class="glass-panel rounded-3xl p-5 flex flex-col items-center gap-4">
+          <div id="g2048-status" class="text-xs font-bold text-neonGold">合併相同數字方塊，挑戰 2048！</div>
           <div id="g2048-board" class="grid grid-cols-4 gap-2.5 p-3 rounded-2xl bg-obsidian border border-slate-800 w-72 h-72 sm:w-80 sm:h-80 touch-none"></div>
           <div class="grid grid-cols-3 gap-2 w-48">
             <div></div>
@@ -1248,18 +1441,63 @@
   </div>
 
   <!-- ==================== 命運大轉盤彈窗 ==================== -->
-  <div id="wheel-modal" class="hidden fixed inset-0 z-50 bg-obsidian/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl max-w-md w-full p-6 text-center space-y-4 relative">
-      <button onclick="closeWheelModal()" class="absolute right-4 top-4 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-      <h3 class="text-xl font-black text-neonGold">🎡 升級命運大轉盤</h3>
-      <p class="text-xs text-slate-300">剩餘轉盤次數：<strong class="sync-wheel-count text-neonBlue">0</strong> 次</p>
-      <div class="relative w-56 h-56 mx-auto flex items-center justify-center">
-        <div class="absolute -top-2 z-10 text-rose-500 text-2xl">▼</div>
-        <canvas id="wheel-canvas" width="220" height="220" class="rounded-full shadow-2xl"></canvas>
+  <div id="wheel-modal" class="hidden fixed inset-0 z-50 bg-obsidian/92 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-7 text-center space-y-4 relative border border-amber-400/50 shadow-[0_0_70px_rgba(251,191,36,0.28)] bg-gradient-to-b from-slate-900 via-obsidian to-slate-950">
+      <button onclick="closeWheelModal()" class="absolute right-4 top-4 w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition border border-slate-700">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="space-y-1">
+        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500/20 to-rose-500/20 border border-amber-400/40 text-[10px] font-mono font-black text-neonGold uppercase tracking-widest">
+          <i class="fa-solid fa-crown text-amber-300"></i> GRAND JACKPOT WHEEL · 10 SLOTS
+        </span>
+        <h3 class="text-2xl font-black bg-gradient-to-r from-amber-100 via-neonGold to-rose-400 bg-clip-text text-transparent">
+          皇家十格命運大轉盤
+        </h3>
+        <p class="text-xs text-slate-300">
+          持有轉盤券：<span class="px-2.5 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 font-mono font-black text-neonBlue sync-wheel-count">0</span> 張
+        </p>
       </div>
-      <div id="wheel-result-text" class="text-xs font-bold text-emerald-300 min-h-[20px]"></div>
-      <button id="wheel-spin-btn" onclick="spinFortuneWheel()" class="w-full py-3 rounded-xl bg-neonGold text-obsidian font-black text-sm hover:brightness-110 transition">
-        立即轉動轉盤！
+
+      <!-- 轉盤主舞台 -->
+      <div class="relative w-72 h-72 mx-auto flex items-center justify-center my-1">
+        <!-- 外圍動態極光光環 -->
+        <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-amber-400/35 via-rose-500/25 to-sky-400/35 blur-2xl animate-pulse"></div>
+        <!-- 頂部立體鑲鑽黃金指針 -->
+        <div id="wheel-pointer-el" class="absolute -top-3.5 z-20 flex flex-col items-center drop-shadow-[0_6px_12px_rgba(0,0,0,0.95)] transition-transform duration-75">
+          <div class="w-5 h-5 rounded-full bg-gradient-to-br from-amber-100 via-amber-400 to-amber-700 border-2 border-slate-950 flex items-center justify-center">
+            <div class="w-1.5 h-1.5 rounded-full bg-rose-500"></div>
+          </div>
+          <div class="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[24px] border-t-rose-500 -mt-1.5"></div>
+        </div>
+        <canvas id="wheel-canvas" width="560" height="560" class="w-72 h-72 relative z-10 rounded-full drop-shadow-[0_14px_30px_rgba(0,0,0,0.9)]"></canvas>
+      </div>
+
+      <div id="wheel-result-text" class="min-h-[32px] px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-center text-xs sm:text-sm font-black text-amber-300">
+        👑 傳說頭獎：+50,000 籌碼（超低機率大獎）！
+      </div>
+
+      <!-- 十格獎項機率速覽 -->
+      <div class="grid grid-cols-5 gap-1.5 text-[10px] font-mono">
+        <div class="p-1.5 rounded-lg bg-gradient-to-b from-rose-500/25 to-amber-500/20 border border-amber-400/50 text-amber-200 font-black">
+          👑50K<br><span class="text-[8px] text-rose-300">2%</span>
+        </div>
+        <div class="p-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-neonGold font-bold">
+          💎10K<br><span class="text-[8px] text-slate-400">5%</span>
+        </div>
+        <div class="p-1.5 rounded-lg bg-purple-500/15 border border-purple-500/30 text-neonPurple font-bold">
+          ⚡5K<br><span class="text-[8px] text-slate-400">8%</span>
+        </div>
+        <div class="p-1.5 rounded-lg bg-sky-500/15 border border-sky-500/30 text-neonBlue font-bold">
+          2K~3K<br><span class="text-[8px] text-slate-400">23%</span>
+        </div>
+        <div class="p-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 font-bold">
+          500~1.5K<br><span class="text-[8px] text-slate-400">62%</span>
+        </div>
+      </div>
+
+      <button id="wheel-spin-btn" onclick="spinFortuneWheel()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-300 via-neonGold to-rose-500 text-obsidian font-black text-sm tracking-wide shadow-[0_8px_28px_rgba(251,191,36,0.45)] hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-crown"></i> 立即啟動皇家轉盤
       </button>
     </div>
   </div>
@@ -1279,7 +1517,7 @@
 
   <script>
     /* ==========================================================================
-       7. 原生 WebRTC + PeerJS 輕量信令 + BroadcastChannel 單碼直連引擎
+       1. 原生 WebRTC + PeerJS 輕量信令 + BroadcastChannel 單碼直連引擎
        ========================================================================== */
     const p2p = {
       peer: null,
@@ -1615,7 +1853,7 @@
       // 1. 優先啟動同機/跨分頁直連通道
       p2pSetupBroadcastChannel(shortCode, 'guest');
 
-      // 2. 透過 WebRTC P2P 自動尋找並直連房主（無需第二次輸入應答碼）
+      // 2. 透過 WebRTC P2P 自動尋找並直連房主（含自動重試機制）
       const hasPeerJs = await p2pLoadPeerJS();
       if (hasPeerJs && window.Peer && !p2p.connected) {
         try {
@@ -1623,13 +1861,21 @@
             config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
           });
           p2p.peer = peer;
-          peer.on('open', () => {
-            if (p2p.connected) return;
+          let attempts = 0;
+          const tryConnect = () => {
+            if (p2p.connected || !p2p.peer || p2p.role !== 'guest') return;
+            attempts++;
             const conn = peer.connect(`dnpp-host-${shortCode}`, { reliable: true });
             p2pBindPeerConn(conn);
-          });
+            setTimeout(() => {
+              if (!p2p.connected && attempts < 3 && p2p.role === 'guest') {
+                tryConnect();
+              }
+            }, 1800);
+          };
+          peer.on('open', tryConnect);
           peer.on('error', () => {
-            if (!p2p.connected) {
+            if (!p2p.connected && attempts >= 3) {
               showToast('找不到該房間代碼，請確認房主已建立房間且代碼正確！', 'rose');
             }
           });
@@ -1643,7 +1889,7 @@
           joinBtn.disabled = false;
           joinBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket mr-1"></i> 輸入代碼並直接連線';
         }
-      }, 2500);
+      }, 2800);
     }
 
     function p2pCopyText(value, successMsg) {
@@ -1691,7 +1937,7 @@
     }
 
     /* ==========================================================================
-       1. 沙盒安全儲存與狀態管理
+       2. 沙盒安全儲存、狀態管理與通知系統
        ========================================================================== */
     const memoryStorageFallback = {};
     function safeStorageGet(key) {
@@ -1826,39 +2072,37 @@
     }
 
     function loadAppState(accountName) {
-      const raw = safeStorageGet(STATE_PREFIX + accountName);
-      if (!raw) {
+      const rawStr = safeStorageGet(STATE_PREFIX + accountName);
+      if (!rawStr) {
         appState = getDefaultState(accountName);
         saveAppState();
         return;
       }
       try {
-        const parsed = JSON.parse(raw);
+        const parsed = JSON.parse(rawStr);
         appState = sanitizeAppState(parsed, accountName);
       } catch (e) {
         appState = getDefaultState(accountName);
+        saveAppState();
       }
     }
 
-    /* ==========================================================================
-       2. Toast 通知與 Web Audio 音效系統
-       ========================================================================== */
-    function showToast(msg, color = 'blue') {
+    function showToast(message, tone = 'blue') {
       const container = document.getElementById('toast-container');
       if (!container) return;
-      const colorMap = {
-        blue: 'border-neonBlue/50 text-sky-200',
-        emerald: 'border-neonEmerald/50 text-emerald-200',
-        gold: 'border-neonGold/50 text-amber-200',
-        rose: 'border-rose-500/50 text-rose-200',
-        amber: 'border-amber-400/50 text-amber-200'
+      const palette = {
+        blue: 'border-sky-400/50 text-sky-200 bg-slate-900/95',
+        emerald: 'border-emerald-400/50 text-emerald-200 bg-slate-900/95',
+        gold: 'border-amber-400/50 text-amber-200 bg-slate-900/95',
+        rose: 'border-rose-400/50 text-rose-200 bg-slate-900/95'
       };
       const el = document.createElement('div');
-      el.className = `glass-panel border ${colorMap[color] || colorMap.blue} px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xl transition-all duration-300`;
-      el.textContent = msg;
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-bold backdrop-blur-md transition-all duration-300 ${palette[tone] || palette.blue}`;
+      el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
         setTimeout(() => el.remove(), 300);
       }, 2800);
     }
@@ -2410,58 +2654,182 @@
     }
 
     /* ==========================================================================
-       5. 命運大轉盤 (含中斷自動補發保護)
+       5. 命運大轉盤 (10 選項加權機率 + 超大獎 + 高解析金屬霓虹工藝)
        ========================================================================== */
     const WHEEL_PRIZES = [
-      { label: '+500 籌碼', chips: 500, color: '#1e293b' },
-      { label: '+1,500 籌碼', chips: 1500, color: '#0369a1' },
-      { label: '+800 籌碼', chips: 800, color: '#334155' },
-      { label: '+3,000 籌碼', chips: 3000, color: '#6d28d9' },
-      { label: '+1,000 籌碼', chips: 1000, color: '#047857' },
-      { label: '+10,000 大獎', chips: 10000, color: '#b45309' }
+      { label: '50,000', sub: '👑 超大獎', chips: 50000, weight: 2, isJackpot: true, c1: '#e11d48', c2: '#7f1d1d', text: '#fef08a' },
+      { label: '500', sub: '籌碼', chips: 500, weight: 18, c1: '#1e293b', c2: '#0f172a', text: '#cbd5e1' },
+      { label: '2,000', sub: '籌碼', chips: 2000, weight: 13, c1: '#0284c7', c2: '#0c4a6e', text: '#e0f2fe' },
+      { label: '600', sub: '籌碼', chips: 600, weight: 16, c1: '#1e1b4b', c2: '#090d16', text: '#c7d2fe' },
+      { label: '5,000', sub: '⚡ 暴擊', chips: 5000, weight: 8, c1: '#7c3aed', c2: '#3b0764', text: '#f3e8ff' },
+      { label: '800', sub: '籌碼', chips: 800, weight: 14, c1: '#1e293b', c2: '#0f172a', text: '#cbd5e1' },
+      { label: '10,000', sub: '💎 大獎', chips: 10000, weight: 5, c1: '#d97706', c2: '#78350f', text: '#fef3c7' },
+      { label: '1,000', sub: '籌碼', chips: 1000, weight: 12, c1: '#059669', c2: '#064e3b', text: '#d1fae5' },
+      { label: '3,000', sub: '幸運獎', chips: 3000, weight: 10, c1: '#2563eb', c2: '#1e3a8a', text: '#dbeafe' },
+      { label: '1,500', sub: '籌碼', chips: 1500, weight: 12, c1: '#0f766e', c2: '#134e4a', text: '#ccfbf1' }
     ];
     let wheelAngle = 0;
     let wheelSpinning = false;
+    let wheelBulbPhase = 0;
+    let wheelBulbTimer = null;
+
+    function pickWeightedWheelIndex() {
+      const totalWeight = WHEEL_PRIZES.reduce((acc, p) => acc + p.weight, 0);
+      let roll = Math.random() * totalWeight;
+      for (let i = 0; i < WHEEL_PRIZES.length; i++) {
+        roll -= WHEEL_PRIZES[i].weight;
+        if (roll <= 0) return i;
+      }
+      return 1;
+    }
 
     function drawFortuneWheel() {
       const canvas = document.getElementById('wheel-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      const cx = 110, cy = 110, r = 104;
+      const size = canvas.width;
+      const cx = size / 2;
+      const cy = size / 2;
+      const outerR = cx - 8;
+      const bezelR = outerR - 26;
+      const innerR = bezelR - 6;
       const slice = (Math.PI * 2) / WHEEL_PRIZES.length;
-      ctx.clearRect(0, 0, 220, 220);
+      ctx.clearRect(0, 0, size, size);
 
+      // 1. 外層黃金浮雕金屬邊框
+      const rimGrad = ctx.createLinearGradient(0, 0, size, size);
+      rimGrad.addColorStop(0, '#fde68a');
+      rimGrad.addColorStop(0.28, '#d97706');
+      rimGrad.addColorStop(0.55, '#1e293b');
+      rimGrad.addColorStop(0.8, '#fbbf24');
+      rimGrad.addColorStop(1, '#38bdf8');
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.fillStyle = rimGrad;
+      ctx.fill();
+
+      // 深色燈槽凹環
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR - 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#070b14';
+      ctx.fill();
+
+      // 2. 24 顆追逐霓虹跑馬燈泡
+      const bulbCount = 24;
+      for (let b = 0; b < bulbCount; b++) {
+        const ba = (b / bulbCount) * Math.PI * 2;
+        const bx = cx + Math.cos(ba) * (outerR - 15);
+        const by = cy + Math.sin(ba) * (outerR - 15);
+        const isLit = (b + wheelBulbPhase) % 2 === 0;
+        ctx.beginPath();
+        ctx.arc(bx, by, 5, 0, Math.PI * 2);
+        ctx.fillStyle = isLit ? '#fef08a' : '#38bdf8';
+        ctx.shadowColor = isLit ? '#f59e0b' : '#0284c7';
+        ctx.shadowBlur = isLit ? 14 : 4;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // 內金屬金環
+      ctx.beginPath();
+      ctx.arc(cx, cy, bezelR, 0, Math.PI * 2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fill();
+
+      // 3. 十個放射狀扇形區塊
       WHEEL_PRIZES.forEach((p, i) => {
         const start = wheelAngle + i * slice;
         const end = start + slice;
+        const mid = start + slice / 2;
+
+        const segGrad = ctx.createRadialGradient(cx, cy, 36, cx, cy, innerR);
+        segGrad.addColorStop(0, p.c2);
+        segGrad.addColorStop(0.75, p.c1);
+        if (p.isJackpot) segGrad.addColorStop(1, '#f59e0b');
+        else segGrad.addColorStop(1, p.c1);
+
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, r, start, end);
+        ctx.arc(cx, cy, innerR, start, end);
         ctx.closePath();
-        ctx.fillStyle = p.color;
+        ctx.fillStyle = segGrad;
         ctx.fill();
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
 
+        // 金絲分隔線與邊緣小鉚釘
+        // 獎項數值與副標（高對比深色描邊＋投影，確保絕對清晰）
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(start + slice / 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.rotate(mid);
         ctx.textAlign = 'right';
-        ctx.fillText(p.label, r - 12, 4);
+        ctx.lineJoin = 'round';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.92)';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 2;
+
+        ctx.font = p.isJackpot ? '900 23px "JetBrains Mono", monospace' : '900 21px "JetBrains Mono", monospace';
+        ctx.strokeStyle = 'rgba(7, 11, 20, 0.95)';
+        ctx.lineWidth = 5;
+        ctx.strokeText(p.label, innerR - 20, -4);
+        ctx.fillStyle = p.isJackpot ? '#fef08a' : '#ffffff';
+        ctx.fillText(p.label, innerR - 20, -4);
+
+        ctx.font = p.isJackpot ? '900 15px Inter, sans-serif' : '800 14px Inter, sans-serif';
+        ctx.lineWidth = 4;
+        ctx.strokeText(p.sub, innerR - 20, 17);
+        ctx.fillStyle = p.isJackpot ? '#fde047' : '#e2e8f0';
+        ctx.fillText(p.sub, innerR - 20, 17);
         ctx.restore();
       });
+
+      // 4. 中心立體皇冠 SPIN 軸心
+      ctx.beginPath();
+      ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fill();
+
+      const hubGrad = ctx.createRadialGradient(cx - 12, cy - 12, 4, cx, cy, 50);
+      hubGrad.addColorStop(0, '#fef9c3');
+      hubGrad.addColorStop(0.45, '#fbbf24');
+      hubGrad.addColorStop(0.85, '#b45309');
+      hubGrad.addColorStop(1, '#451a03');
+      ctx.beginPath();
+      ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+      ctx.fillStyle = hubGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#070b14';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#070b14';
+      ctx.font = '900 19px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SPIN', cx, cy + 1);
     }
 
     function openWheelModal() {
       document.getElementById('wheel-modal').classList.remove('hidden');
       drawFortuneWheel();
+      if (wheelBulbTimer) clearInterval(wheelBulbTimer);
+      wheelBulbTimer = setInterval(() => {
+        wheelBulbPhase = (wheelBulbPhase + 1) % 2;
+        drawFortuneWheel();
+      }, 360);
     }
 
     function closeWheelModal() {
       if (wheelSpinning) return;
+      if (wheelBulbTimer) {
+        clearInterval(wheelBulbTimer);
+        wheelBulbTimer = null;
+      }
       document.getElementById('wheel-modal').classList.add('hidden');
     }
 
@@ -2469,8 +2837,8 @@
       if (appState.pendingWheelPrize && Number.isFinite(appState.pendingWheelPrize.chips)) {
         const prize = appState.pendingWheelPrize;
         appState.pendingWheelPrize = null;
-        modifyChips(prize.chips, `命運大轉盤補發獎勵 (${prize.label})`);
-        showToast(`已自動補發上次未領取的轉盤獎勵：${prize.label}！`, 'gold');
+        modifyChips(prize.chips, `命運大轉盤補發獎勵 (+${prize.label} ${prize.sub})`);
+        showToast(`已自動補發上次未領取的轉盤獎勵：+${prize.label} ${prize.sub}！`, 'gold');
       }
     }
 
@@ -2481,32 +2849,57 @@
         return;
       }
       wheelSpinning = true;
+      const spinBtn = document.getElementById('wheel-spin-btn');
+      const pointerEl = document.getElementById('wheel-pointer-el');
+      if (spinBtn) spinBtn.classList.add('opacity-50', 'pointer-events-none');
+      document.getElementById('wheel-result-text').textContent = '✨ 皇家十格轉盤飛速運轉中...';
+
       appState.wheelSpins--;
-      const winIdx = Math.floor(Math.random() * WHEEL_PRIZES.length);
+      const winIdx = pickWeightedWheelIndex();
       const prize = WHEEL_PRIZES[winIdx];
       appState.pendingWheelPrize = prize;
       saveAppState();
       syncAllUI();
 
       const slice = (Math.PI * 2) / WHEEL_PRIZES.length;
-      const targetAngle = -Math.PI / 2 - (winIdx + 0.5) * slice;
-      const totalRot = Math.PI * 10 + ((targetAngle - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const jitter = (Math.random() - 0.5) * 0.45;
+      const targetAngle = -Math.PI / 2 - (winIdx + 0.5 + jitter) * slice;
+      const totalRot = Math.PI * 14 + ((targetAngle - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
       const startAngle = wheelAngle;
       const startTime = performance.now();
-      const duration = 2600;
+      const duration = 3400;
+      let lastTickSlice = -1;
 
       function step(now) {
         const t = Math.min(1, (now - startTime) / duration);
-        const ease = 1 - Math.pow(1 - t, 3);
+        const ease = 1 - Math.pow(1 - t, 4.2);
         wheelAngle = startAngle + totalRot * ease;
+
+        const currentSlice = Math.floor(((wheelAngle % (Math.PI * 2)) + Math.PI * 2) / slice);
+        if (currentSlice !== lastTickSlice) {
+          lastTickSlice = currentSlice;
+          wheelBulbPhase = (wheelBulbPhase + 1) % 2;
+          sfx.tone(620 + (t * 280), 0.025, 'triangle', 0.035);
+          if (pointerEl) {
+            pointerEl.style.transform = 'rotate(-16deg)';
+            setTimeout(() => { if (pointerEl) pointerEl.style.transform = 'rotate(0deg)'; }, 55);
+          }
+        }
+
         drawFortuneWheel();
         if (t < 1) {
           requestAnimationFrame(step);
         } else {
           wheelSpinning = false;
+          if (spinBtn) spinBtn.classList.remove('opacity-50', 'pointer-events-none');
           appState.pendingWheelPrize = null;
-          modifyChips(prize.chips, `命運大轉盤中獎 (${prize.label})`);
-          document.getElementById('wheel-result-text').textContent = `🎉 恭喜抽中：${prize.label}！`;
+          modifyChips(prize.chips, `命運大轉盤中獎 (+${prize.label} ${prize.sub})`);
+          if (prize.isJackpot) {
+            document.getElementById('wheel-result-text').textContent = `👑🔥 不可思議！抽中傳說超大獎 +${prize.label} 籌碼！！`;
+            showToast(`👑 傳說超大獎爆發！恭喜贏得 +${prize.label} 籌碼！`, 'gold');
+          } else {
+            document.getElementById('wheel-result-text').textContent = `🎉 恭喜抽中：+${prize.label} ${prize.sub}！`;
+          }
           sfx.win();
         }
       }
@@ -2584,6 +2977,13 @@
         g2048Start(true);
       }
       sfx.click();
+    }
+
+    function launchRandomGame() {
+      const pool = ['bigtwo', 'blackjack', 'holdem', 'videopoker', 'highlow', 'xiangqi', 'chess', 'tetris', 'snake', 'g2048', 'dino'];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      switchView(pick);
+      showToast('🎲 已為你隨機挑選一場挑戰！', 'gold');
     }
 
     /* ==========================================================================
@@ -2712,30 +3112,55 @@
     function b2FindValidPlays(hand, lastCombo, isFirstTurn) {
       const sorted = b2SortCards(hand);
       const candidates = [];
-      // 單張
+      // 1. 單張
       sorted.forEach(c => candidates.push(b2EvaluateCombo([c])));
-      // 對子
+      // 2. 對子
       for (let i = 0; i < sorted.length - 1; i++) {
         if (sorted[i].val === sorted[i + 1].val) {
           candidates.push(b2EvaluateCombo([sorted[i], sorted[i + 1]]));
         }
       }
-      // 五張組合（葫蘆、鐵支、順子、同花）
+      // 3. 五張組合（順子、同花、葫蘆、鐵支、同花順）
       if (sorted.length >= 5) {
         const byVal = {};
-        sorted.forEach(c => { (byVal[c.val] = byVal[c.val] || []).push(c); });
+        const bySuit = {};
+        sorted.forEach(c => {
+          (byVal[c.val] = byVal[c.val] || []).push(c);
+          (bySuit[c.suit] = bySuit[c.suit] || []).push(c);
+        });
+        // 順子與同花順
+        const uniqueVals = Object.keys(byVal).map(Number).sort((a, b) => a - b);
+        for (let i = 0; i <= uniqueVals.length - 5; i++) {
+          const seq = uniqueVals.slice(i, i + 5);
+          if (seq[4] - seq[0] === 4) {
+            const straightCards = seq.map(v => byVal[v][0]);
+            const combo = b2EvaluateCombo(straightCards);
+            if (combo) candidates.push(combo);
+          }
+        }
+        // 同花
+        Object.values(bySuit).filter(g => g.length >= 5).forEach(g => {
+          const combo = b2EvaluateCombo(g.slice(-5));
+          if (combo) candidates.push(combo);
+        });
+        // 葫蘆
         const trips = Object.values(byVal).filter(g => g.length >= 3);
         const pairs = Object.values(byVal).filter(g => g.length >= 2);
         trips.forEach(t => {
           pairs.forEach(p => {
             if (t[0].val !== p[0].val) {
-              candidates.push(b2EvaluateCombo([...t.slice(0, 3), ...p.slice(0, 2)]));
+              const combo = b2EvaluateCombo([...t.slice(0, 3), ...p.slice(0, 2)]);
+              if (combo) candidates.push(combo);
             }
           });
         });
+        // 鐵支
         Object.values(byVal).filter(g => g.length === 4).forEach(q => {
           const kicker = sorted.find(c => c.val !== q[0].val);
-          if (kicker) candidates.push(b2EvaluateCombo([...q, kicker]));
+          if (kicker) {
+            const combo = b2EvaluateCombo([...q, kicker]);
+            if (combo) candidates.push(combo);
+          }
         });
       }
 
@@ -2850,9 +3275,10 @@
 
       for (let rel = 0; rel < 4; rel++) {
         const abs = b2RelToAbs(rel);
-        document.getElementById(`b2-count-${rel}`).textContent = b2.hands[abs].length;
+        const countEl = document.getElementById(`b2-count-${rel}`);
+        if (countEl) countEl.textContent = b2.hands[abs].length;
         const seatEl = document.getElementById(`b2-seat-${rel}`);
-        seatEl.classList.toggle('border-neonGold', b2.active && b2.turn === abs);
+        if (seatEl) seatEl.classList.toggle('border-neonGold', b2.active && b2.turn === abs);
       }
 
       const tableCardsEl = document.getElementById('b2-table-cards');
@@ -3155,6 +3581,8 @@
       he.active = true;
       sfx.card();
 
+      document.getElementById('he-player-rank').textContent = '';
+      document.getElementById('he-ai-rank').textContent = '';
       document.getElementById('he-start-btn').classList.add('hidden');
       document.getElementById('he-controls').classList.remove('hidden');
       document.getElementById('he-status').textContent = '翻牌前 (Pre-Flop)：請決定過牌/跟注或加注';
@@ -3217,15 +3645,43 @@
 
     function heScore7(cards) {
       const counts = {};
-      cards.forEach(c => { counts[c.val] = (counts[c.val] || 0) + 1; });
-      const freqs = Object.entries(counts).map(([v, cnt]) => ({ v: Number(v), cnt })).sort((a, b) => (b.cnt - a.cnt) || (b.v - a.v));
-      const maxVal = Math.max(...cards.map(c => c.val));
-      if (freqs[0].cnt === 4) return 700 + freqs[0].v;
-      if (freqs[0].cnt === 3 && freqs[1] && freqs[1].cnt >= 2) return 600 + freqs[0].v;
-      if (freqs[0].cnt === 3) return 300 + freqs[0].v;
-      if (freqs[0].cnt === 2 && freqs[1] && freqs[1].cnt === 2) return 200 + freqs[0].v * 15 + freqs[1].v;
-      if (freqs[0].cnt === 2) return 100 + freqs[0].v;
-      return maxVal;
+      const suitGroups = {};
+      cards.forEach(c => {
+        counts[c.val] = (counts[c.val] || 0) + 1;
+        (suitGroups[c.suit] = suitGroups[c.suit] || []).push(c);
+      });
+      const freqs = Object.entries(counts)
+        .map(([v, cnt]) => ({ v: Number(v), cnt }))
+        .sort((a, b) => (b.cnt - a.cnt) || (b.v - a.v));
+
+      const uniqueVals = [...new Set(cards.map(c => c.val))].sort((a, b) => a - b);
+      if (uniqueVals.includes(14)) uniqueVals.unshift(1);
+      let straightHigh = 0;
+      for (let i = 0; i <= uniqueVals.length - 5; i++) {
+        if (uniqueVals[i + 4] - uniqueVals[i] === 4) straightHigh = uniqueVals[i + 4];
+      }
+
+      const flushSuit = Object.keys(suitGroups).find(s => suitGroups[s].length >= 5);
+      let flushHigh = 0;
+      let straightFlushHigh = 0;
+      if (flushSuit) {
+        const fVals = [...new Set(suitGroups[flushSuit].map(c => c.val))].sort((a, b) => a - b);
+        flushHigh = fVals[fVals.length - 1];
+        if (fVals.includes(14)) fVals.unshift(1);
+        for (let i = 0; i <= fVals.length - 5; i++) {
+          if (fVals[i + 4] - fVals[i] === 4) straightFlushHigh = fVals[i + 4];
+        }
+      }
+
+      if (straightFlushHigh > 0) return { score: 80000 + straightFlushHigh, name: '同花順' };
+      if (freqs[0].cnt === 4) return { score: 70000 + freqs[0].v * 20 + (freqs[1]?.v || 0), name: '鐵支' };
+      if (freqs[0].cnt === 3 && freqs[1] && freqs[1].cnt >= 2) return { score: 60000 + freqs[0].v * 20 + freqs[1].v, name: '葫蘆' };
+      if (flushHigh > 0) return { score: 50000 + flushHigh, name: '同花' };
+      if (straightHigh > 0) return { score: 40000 + straightHigh, name: '順子' };
+      if (freqs[0].cnt === 3) return { score: 30000 + freqs[0].v * 20, name: '三條' };
+      if (freqs[0].cnt === 2 && freqs[1] && freqs[1].cnt === 2) return { score: 20000 + freqs[0].v * 20 + freqs[1].v, name: '兩對' };
+      if (freqs[0].cnt === 2) return { score: 10000 + freqs[0].v * 20, name: '一對' };
+      return { score: Math.max(...cards.map(c => c.val)), name: '高牌' };
     }
 
     function heShowdown() {
@@ -3234,15 +3690,18 @@
       document.getElementById('he-controls').classList.add('hidden');
       document.getElementById('he-start-btn').classList.remove('hidden');
 
-      const pScore = heScore7([...he.player, ...he.community]);
-      const aScore = heScore7([...he.ai, ...he.community]);
-      const iWon = pScore >= aScore;
+      const pRes = heScore7([...he.player, ...he.community]);
+      const aRes = heScore7([...he.ai, ...he.community]);
+      document.getElementById('he-player-rank').textContent = `(${pRes.name})`;
+      document.getElementById('he-ai-rank').textContent = `(${aRes.name})`;
+
+      const iWon = pRes.score >= aRes.score;
       if (iWon) {
-        modifyChips(he.pot, '德州撲克攤牌獲勝');
-        document.getElementById('he-status').textContent = `🏆 攤牌獲勝！獨得底池 +${he.pot} 籌碼！`;
+        modifyChips(he.pot, `德州撲克攤牌獲勝 (${pRes.name})`);
+        document.getElementById('he-status').textContent = `🏆 你的「${pRes.name}」擊敗對手「${aRes.name}」，獨得 +${he.pot} 籌碼！`;
         sfx.win();
       } else {
-        document.getElementById('he-status').textContent = '💀 對手牌型較大，贏走了底池';
+        document.getElementById('he-status').textContent = `💀 對手「${aRes.name}」勝過你的「${pRes.name}」`;
         sfx.lose();
       }
       completeRoundReward(iWon, '德州撲克');
@@ -4288,7 +4747,13 @@
     }
 
     function snakeSpawnFood() {
-      snake.food = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 20) };
+      let fx = 10, fy = 10, tries = 0;
+      do {
+        fx = Math.floor(Math.random() * 20);
+        fy = Math.floor(Math.random() * 20);
+        tries++;
+      } while (snake.body.some(s => s.x === fx && s.y === fy) && tries < 100);
+      snake.food = { x: fx, y: fy };
     }
 
     function snakeSetDir(dx, dy) {
@@ -4342,15 +4807,42 @@
     }
 
     /* --- 2048 --- */
-    const g2048 = { grid: [], score: 0 };
+    const g2048 = { grid: [], score: 0, active: false };
 
     function g2048Start(silent = false) {
       g2048.grid = Array.from({ length: 4 }, () => Array(4).fill(0));
       g2048.score = 0;
+      g2048.active = true;
+      const st = document.getElementById('g2048-status');
+      if (st) st.textContent = '合併相同數字方塊，挑戰 2048！';
       g2048AddTile();
       g2048AddTile();
       g2048Render();
       if (!silent) sfx.click();
+    }
+
+    function g2048HasMoves() {
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const v = g2048.grid[r][c];
+          if (v === 0) return true;
+          if (c < 3 && v === g2048.grid[r][c + 1]) return true;
+          if (r < 3 && v === g2048.grid[r + 1][c]) return true;
+        }
+      }
+      return false;
+    }
+
+    function g2048FinishAndClaim() {
+      if (!g2048.active && g2048.score === 0) {
+        g2048Start();
+        return;
+      }
+      const finalScore = g2048.score;
+      g2048.active = false;
+      const st = document.getElementById('g2048-status');
+      if (st) st.textContent = `🏁 本局結算得分：${finalScore}！點擊「重新開始」再戰一局`;
+      completeRoundReward(finalScore >= 500, '霓虹數字 2048');
     }
 
     function g2048AddTile() {
@@ -4401,6 +4893,11 @@
           syncAllUI();
         }
         g2048Render();
+        if (!g2048HasMoves()) {
+          sfx.lose();
+          showToast(`2048 盤面已滿無法移動！最終得分：${g2048.score}`, 'gold');
+          g2048FinishAndClaim();
+        }
       }
     }
 
