@@ -1,4 +1,530 @@
-function settleGameOnce(gameId, won, bet, rewardText) {
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>暗夜霓虹撲克殿堂</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { --neon-rgb: 56, 189, 248; }
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background-color: #030712;
+      background-image:
+        radial-gradient(circle at 80% 0%, rgba(var(--neon-rgb), 0.16), transparent 45%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: auto, 40px 40px, 40px 40px;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+  </style>
+</head>
+<body class="overflow-x-hidden">
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- 側邊欄 -->
+    <aside class="w-full lg:w-64 shrink-0 bg-slate-950/90 border-b lg:border-b-0 lg:border-r border-slate-800/80 p-4 flex flex-col justify-between gap-4">
+      <div class="space-y-4">
+        <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+          <div class="flex items-center gap-3">
+            <div id="side-avatar" class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-2xl">🤖</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="side-name" class="font-bold text-sm text-white truncate">DemoUser</span>
+                <span id="side-lv" class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">LV.1</span>
+              </div>
+              <div id="side-title" class="text-[11px] text-slate-400 truncate">@DemoUser · 殿堂新秀</div>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+              <span>EXP 經驗進度</span>
+              <span id="exp-text">20 / 100</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div id="exp-bar" class="h-full bg-sky-400 transition-all" style="width:20%"></div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="space-y-1">
+          <button onclick="renderLobby()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-200 text-sm font-medium">
+            <span>🎮 娛樂大廳</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20">13款</span>
+          </button>
+          <button onclick="openPanel('p2p')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-900 text-slate-300 text-sm">
+            <span>🔗 好友代碼連線</span>
+            <span id="p2p-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">WAIT</span>
+          </button>
+          <button onclick="openPanel('shop')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-900 text-slate-300 text-sm">
+            <span>🎁 簽到與商城</span>
+            <span class="text-[11px] text-emerald-400">+$3,000</span>
+          </button>
+          <button onclick="openPanel('profile')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-900 text-slate-300 text-sm">
+            <span>🪪 個人檔案外觀</span>
+            <span class="text-[11px] text-slate-400">換色</span>
+          </button>
+          <button onclick="openPanel('ledger')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-900 text-slate-300 text-sm">
+            <span>🧾 籌碼帳本明細</span>
+            <span class="text-[11px] text-slate-400">即時</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="space-y-3 pt-2 border-t border-slate-800/80">
+        <div>
+          <div class="text-[11px] text-slate-400 mb-2">霓虹主題色</div>
+          <div class="flex items-center gap-2">
+            <button onclick="setNeonTheme('56, 189, 248')" class="w-5 h-5 rounded-full bg-sky-400"></button>
+            <button onclick="setNeonTheme('192, 132, 252')" class="w-5 h-5 rounded-full bg-purple-400"></button>
+            <button onclick="setNeonTheme('52, 211, 153')" class="w-5 h-5 rounded-full bg-emerald-400"></button>
+            <button onclick="setNeonTheme('251, 191, 36')" class="w-5 h-5 rounded-full bg-amber-400"></button>
+            <button onclick="setNeonTheme('251, 113, 133')" class="w-5 h-5 rounded-full bg-rose-400"></button>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="toggleSfx()" id="sfx-btn" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200">🔊 音效開</button>
+          <button onclick="switchAccount()" class="flex-1 px-3 py-2 rounded-xl bg-rose-950/60 border border-rose-900/70 text-xs text-rose-200">↺ 切換帳號</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主舞台 -->
+    <main class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 bg-slate-950/85 backdrop-blur border-b border-slate-800/80 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="renderLobby()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200">← 返回大廳</button>
+          <div class="text-sm text-slate-300 truncate">
+            歡迎，<strong id="header-name" class="text-white">DemoUser</strong> · <span id="stage-title" class="text-sky-300">娛樂大廳</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div class="px-3.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
+            🪙 <span id="balance-display">10,000</span>
+          </div>
+          <button onclick="openWheelModal()" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm flex items-center gap-1.5">
+            <span>🎡 命運轉盤</span>
+            <span id="wheel-badge" class="px-1.5 py-0.5 rounded-full bg-black/30 text-xs">1</span>
+          </button>
+        </div>
+      </header>
+
+      <section id="stage-body" class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto"></section>
+    </main>
+  </div>
+
+  <!-- 轉盤彈窗 -->
+  <div id="wheel-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-6 text-center space-y-4">
+      <h3 class="text-lg font-bold text-white">皇家命運轉盤</h3>
+      <div id="wheel-disc" class="w-40 h-40 mx-auto rounded-full border-4 border-amber-400/70 bg-gradient-to-tr from-purple-900 via-slate-900 to-sky-900 flex items-center justify-center text-sm font-bold text-amber-200 transition-transform duration-[2400ms] ease-out">
+        READY
+      </div>
+      <p id="wheel-result" class="text-xs text-slate-300">每次消耗 1 張轉盤券，最高有機會抽中 $50,000！</p>
+      <div class="flex gap-2">
+        <button id="wheel-spin-btn" onclick="spinWheel()" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm">開始轉動</button>
+        <button onclick="closeWheelModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-sm">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結算遮罩 -->
+  <div id="result-overlay" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-6 text-center space-y-4">
+      <div id="result-icon" class="text-5xl">🏆</div>
+      <h3 id="result-heading" class="text-xl font-bold text-white">對局獲勝</h3>
+      <p id="result-sub" class="text-sm text-slate-300">恭喜拿下本局彩金！</p>
+      <div id="result-delta" class="text-2xl font-black text-emerald-400">+$1,000</div>
+      <button onclick="closeResultOverlay()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm">繼續</button>
+    </div>
+  </div>
+
+  <script>
+    const GAMES = [
+      { id: 'b2', icon: '🃏', name: '台灣大老二', desc: '經典 13 張台灣規則，支援順子、同花順與清空牌桌結算。' },
+      { id: 'bq', icon: '🏮', name: '台灣暗棋', desc: '支援翻棋、吃子、可選連吃與同裝置雙人輪流對弈。' },
+      { id: 'oldmaid', icon: '🂠', name: '抽鬼牌', desc: '2～4 人抽鬼牌，自動配對消牌並結算脫手勝負。' },
+      { id: 'xq', icon: '♟️', name: '華人象棋', desc: '同裝置雙人輪流走子與吃子紀錄。' },
+      { id: 'chess', icon: '♞', name: '國際西洋棋', desc: '同裝置雙人輪流走子與棋局結算。' },
+      { id: 'bj', icon: '🃑', name: '21 點', desc: '要牌、停牌與莊家比點，防爆牌結算。' },
+      { id: 'holdem', icon: '♠️', name: '德州撲克', desc: '保留手牌換牌比牌，單局防重複結算。' },
+      { id: 'vpoker', icon: '🎰', name: '視訊撲克', desc: '五張牌策略保留與牌型派彩。' },
+      { id: 'hilo', icon: '↕️', name: '高低牌', desc: '連續猜測大小，連過 3 關拿雙倍彩金。' },
+      { id: 'g2048', icon: '🔢', name: '2048', desc: '方向鍵或按鈕合併數字，達 200 分可結算。' },
+      { id: 'tetris', icon: '🧱', name: '俄羅斯方塊', desc: '落下方塊消行，達 3 行可結算獎勵。' },
+      { id: 'dino', icon: '🦖', name: '霓虹小恐龍', desc: '跳躍閃避障礙物，達 5 分通關。' },
+      { id: 'snake', icon: '🐍', name: '貪吃蛇', desc: '方向鍵或按鈕控制蛇身吃果實。' }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 'ticket', icon: '🎟️', name: '皇家命運轉盤券', price: 1500, repeatable: true, desc: '獲得 1 張命運轉盤券，最高有機會抽中 $50,000 頭獎。' },
+      { id: 'exp_pack', icon: '⚡', name: 'VIP 經驗加速器', price: 2000, repeatable: true, desc: '立即獲得 +60 EXP 經驗值，加速提升等級進度。' },
+      { id: 'rescue_pack', icon: '🛟', name: '殿堂救濟籌碼包', price: 1000, repeatable: true, desc: '餘額低於 $1,500 時救急回補 $1,000 籌碼（5 秒冷卻）。' },
+      { id: 'theme_purple', icon: '💜', name: '賽博紫霓虹主題', price: 2500, repeatable: false, rgb: '192, 132, 252', desc: '解鎖並套用賽博紫霓虹光暈主題色。' },
+      { id: 'theme_emerald', icon: '💚', name: '翡翠賭神主題', price: 2500, repeatable: false, rgb: '52, 211, 153', desc: '解鎖並套用翡翠賭桌霓虹主題色。' },
+      { id: 'title_king', icon: '👑', name: '稱號：暗棋連吃大師', price: 3800, repeatable: false, title: '暗棋連吃大師', desc: '解鎖並裝備專屬稱號，彰顯棋藝實力。' },
+      { id: 'title_whale', icon: '🐳', name: '稱號：霓虹籌碼巨鯨', price: 6000, repeatable: false, title: '霓虹籌碼巨鯨', desc: '殿堂頂級身分稱號，永久保存於背包。' }
+    ];
+
+    const state = {
+      name: 'DemoUser',
+      lv: 1,
+      exp: 20,
+      balance: 10000,
+      wheelTickets: 1,
+      wheelSpinning: false,
+      wheelDeg: 0,
+      dailyClaimed: false,
+      sfxOn: true,
+      equippedTitle: '殿堂新秀',
+      ownedItems: ['霓虹天藍主題'],
+      roomCode: '',
+      p2pInput: '',
+      p2pConnected: false,
+      p2pMessages: ['系統：已啟用同瀏覽器跨分頁 BroadcastChannel 同步。'],
+      lastRescueAt: 0,
+      currentGame: null,
+      settledGames: {},
+      runtime: {},
+      ledger: [{ label: '新手歡迎禮金', amount: 10000, time: new Date().toLocaleTimeString('zh-TW', { hour12: false }) }]
+    };
+
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('neon_poker_p2p') : null;
+    if (channel) {
+      channel.onmessage = (ev) => {
+        const msg = ev.data || {};
+        if (msg.room && msg.room === state.roomCode) {
+          state.p2pConnected = true;
+          state.p2pMessages.push(msg.text || '好友已加入房間');
+          updateP2pBadge();
+          if (document.getElementById('stage-title')?.textContent.includes('好友代碼連線')) {
+            openPanel('p2p');
+          }
+        }
+      };
+    }
+
+    function showToast(text, tone = 'sky') {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      const color = tone === 'rose' ? 'border-rose-500/60 text-rose-200' : tone === 'gold' ? 'border-amber-400/60 text-amber-200' : 'border-sky-400/60 text-sky-200';
+      el.className = `px-3.5 py-2 rounded-xl bg-slate-950/95 border ${color} text-xs font-medium shadow-lg`;
+      el.textContent = text;
+      box.appendChild(el);
+      if (box.children.length > 5) box.removeChild(box.firstElementChild);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function updateBalance(delta, label) {
+      state.balance = Math.max(0, state.balance + delta);
+      state.ledger.unshift({
+        label: label || (delta >= 0 ? '派彩入帳' : '籌碼支出'),
+        amount: delta,
+        time: new Date().toLocaleTimeString('zh-TW', { hour12: false })
+      });
+      const disp = document.getElementById('balance-display');
+      if (disp) disp.textContent = state.balance.toLocaleString();
+    }
+
+    function setNeonTheme(rgb) {
+      document.documentElement.style.setProperty('--neon-rgb', rgb);
+      showToast('已套用霓虹主題色', 'sky');
+    }
+
+    function toggleSfx() {
+      state.sfxOn = !state.sfxOn;
+      const btn = document.getElementById('sfx-btn');
+      if (btn) btn.textContent = state.sfxOn ? '🔊 音效開' : '🔇 音效關';
+    }
+
+    function switchAccount() {
+      state.name = state.name === 'DemoUser' ? 'NeonGuest' : 'DemoUser';
+      syncSidebar();
+      showToast(`已切換帳號為 ${state.name}`, 'gold');
+    }
+
+    function syncSidebar() {
+      const n1 = document.getElementById('side-name');
+      const n2 = document.getElementById('header-name');
+      const t = document.getElementById('side-title');
+      const lv = document.getElementById('side-lv');
+      const expText = document.getElementById('exp-text');
+      const expBar = document.getElementById('exp-bar');
+      const bal = document.getElementById('balance-display');
+      const wb = document.getElementById('wheel-badge');
+      if (n1) n1.textContent = state.name;
+      if (n2) n2.textContent = state.name;
+      if (t) t.textContent = `@${state.name} · ${state.equippedTitle}`;
+      if (lv) lv.textContent = `LV.${state.lv}`;
+      if (expText) expText.textContent = `${state.exp} / 100`;
+      if (expBar) expBar.style.width = `${state.exp}%`;
+      if (bal) bal.textContent = state.balance.toLocaleString();
+      if (wb) wb.textContent = state.wheelTickets;
+      updateP2pBadge();
+    }
+
+    function updateP2pBadge() {
+      const badge = document.getElementById('p2p-badge');
+      if (!badge) return;
+      if (state.p2pConnected) {
+        badge.textContent = 'ONLINE';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+      } else {
+        badge.textContent = 'WAIT';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
+      }
+    }
+
+    function clearRuntimeTimers() {
+      if (state.runtime.snakeTimer) {
+        clearInterval(state.runtime.snakeTimer);
+        state.runtime.snakeTimer = null;
+      }
+    }
+
+    function renderLobby() {
+      clearRuntimeTimers();
+      state.currentGame = null;
+      const title = document.getElementById('stage-title');
+      const body = document.getElementById('stage-body');
+      if (title) title.textContent = '娛樂大廳';
+      if (!body) return;
+      body.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${GAMES.map((g) => `
+            <button onclick="openGame('${g.id}')" class="text-left p-5 rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-800 hover:border-sky-400/50 transition flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-3xl">${g.icon}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300">可遊玩</span>
+              </div>
+              <div class="font-bold text-white text-base">${g.name}</div>
+              <div class="text-xs text-slate-400 line-clamp-2">${g.desc}</div>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openWheelModal() {
+      const m = document.getElementById('wheel-modal');
+      if (m) m.classList.remove('hidden');
+    }
+
+    function closeWheelModal() {
+      const m = document.getElementById('wheel-modal');
+      if (m) m.classList.add('hidden');
+    }
+
+    function spinWheel() {
+      if (state.wheelSpinning) return;
+      if (state.wheelTickets <= 0) {
+        return showToast('轉盤券不足！可至「簽到與商城」兌換', 'rose');
+      }
+      state.wheelTickets -= 1;
+      state.wheelSpinning = true;
+      syncSidebar();
+      const btn = document.getElementById('wheel-spin-btn');
+      const disc = document.getElementById('wheel-disc');
+      const res = document.getElementById('wheel-result');
+      if (btn) btn.disabled = true;
+      state.wheelDeg += 1080 + Math.floor(Math.random() * 360);
+      if (disc) {
+        disc.style.transform = `rotate(${state.wheelDeg}deg)`;
+        disc.textContent = 'SPINNING...';
+      }
+      const prizes = [2500, 5000, 10000, 15000, 50000];
+      const reward = prizes[Math.floor(Math.random() * prizes.length)];
+      setTimeout(() => {
+        updateBalance(reward, '命運轉盤中獎');
+        if (disc) disc.textContent = `+$${reward.toLocaleString()}`;
+        if (res) res.textContent = `恭喜抽中 $${reward.toLocaleString()} 籌碼！`;
+        showToast(`🎡 轉盤中彩 +$${reward.toLocaleString()}！`, 'gold');
+        state.wheelSpinning = false;
+        if (btn) btn.disabled = false;
+        syncSidebar();
+      }, 2400);
+    }
+
+    function showResultOverlay(won, delta, subText) {
+      const ov = document.getElementById('result-overlay');
+      if (!ov) return;
+      document.getElementById('result-icon').textContent = won ? '🏆' : '💫';
+      document.getElementById('result-heading').textContent = won ? '對局獲勝' : '本局未獲勝';
+      document.getElementById('result-sub').textContent = subText || '';
+      const d = document.getElementById('result-delta');
+      d.textContent = won ? `+$${delta.toLocaleString()}` : '$0';
+      d.className = `text-2xl font-black ${won ? 'text-emerald-400' : 'text-slate-400'}`;
+      ov.classList.remove('hidden');
+    }
+
+    function closeResultOverlay() {
+      const ov = document.getElementById('result-overlay');
+      if (ov) ov.classList.add('hidden');
+    }
+
+    function claimDailyCheckin() {
+      if (state.dailyClaimed) return showToast('今日簽到豪禮已領取過囉', 'rose');
+      state.dailyClaimed = true;
+      state.wheelTickets += 1;
+      updateBalance(3000, '每日登入簽到豪禮');
+      syncSidebar();
+      showToast('已領取 $3,000 籌碼與 1 張轉盤券！', 'gold');
+      openPanel('shop');
+    }
+
+    function generateRoomCode() {
+      state.roomCode = String(Math.floor(100000 + Math.random() * 900000));
+      state.p2pConnected = false;
+      state.p2pMessages.push(`房主建立房間 ${state.roomCode}`);
+      updateP2pBadge();
+      openPanel('p2p');
+    }
+
+    function copyRoomCode() {
+      if (!state.roomCode) return showToast('請先產生房間代碼', 'rose');
+      const ta = document.createElement('textarea');
+      ta.value = state.roomCode;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('已複製房間代碼', 'gold'); } catch (_) {}
+      ta.remove();
+    }
+
+    function joinRoomCode() {
+      const input = document.getElementById('p2p-room-input');
+      const code = (input ? input.value : state.p2pInput || '').trim();
+      if (!code) return showToast('請輸入 6 碼房間代碼', 'rose');
+      state.roomCode = code;
+      state.p2pConnected = true;
+      state.p2pMessages.push(`已加入房間 ${code}（同瀏覽器分頁可即時同步）`);
+      if (channel) channel.postMessage({ room: code, text: `好友已加入房間 ${code}` });
+      updateP2pBadge();
+      openPanel('p2p');
+    }
+
+    function sendP2pMessage() {
+      const input = document.getElementById('p2p-msg-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const line = `${state.name}：${text}`;
+      state.p2pMessages.push(line);
+      if (channel && state.roomCode) channel.postMessage({ room: state.roomCode, text: line });
+      if (input) input.value = '';
+      openPanel('p2p');
+    }
+
+    function openPanel(panel) {
+      clearRuntimeTimers();
+      const title = document.getElementById('stage-title');
+      const body = document.getElementById('stage-body');
+      if (!body) return;
+
+      if (panel === 'p2p') {
+        if (title) title.textContent = '好友代碼連線';
+        const online = typeof navigator !== 'undefined' && navigator.onLine;
+        body.innerHTML = `
+          <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-bold text-white">好友代碼直連（同瀏覽器分頁同步）</h2>
+              <span class="text-xs px-2.5 py-1 rounded-full ${online ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${online ? '網路連線中' : '離線模式（可改用同裝置雙人棋局）'}</span>
+            </div>
+            <p class="text-xs text-slate-400">純單檔前端無法跨裝置斷網續連；同瀏覽器不同分頁輸入相同 6 碼可同步戰況，跨裝置離線請使用棋局內的同裝置雙人模式。</p>
+            <div class="flex flex-wrap gap-2 items-center">
+              <button onclick="generateRoomCode()" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-semibold text-sm">產生 6 碼代碼</button>
+              <span class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 font-mono text-sm text-amber-300">${state.roomCode || '未建立'}</span>
+              <button onclick="copyRoomCode()" class="px-3 py-2 rounded-xl bg-slate-800 text-sm">複製</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input id="p2p-room-input" value="${state.roomCode}" placeholder="輸入 6 碼代碼" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+              <button onclick="joinRoomCode()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-sm">加入房間</button>
+            </div>
+            <div class="space-y-2">
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-1 max-h-40 overflow-y-auto">
+                ${state.p2pMessages.map((m) => `<div>${m}</div>`).join('')}
+              </div>
+              <div class="flex gap-2">
+                <input id="p2p-msg-input" placeholder="輸入戰況訊息..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+                <button onclick="sendP2pMessage()" class="px-4 py-2 rounded-xl bg-slate-800 text-sm">傳送</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (panel === 'shop') {
+        if (title) title.textContent = '簽到與商城';
+        body.innerHTML = `
+          <div class="space-y-6">
+            <div class="p-5 rounded-2xl bg-emerald-950/30 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Daily Check-in</div>
+                <h2 class="text-lg font-bold text-white">每日登入簽到豪禮</h2>
+                <p class="text-xs text-slate-300">每天登入可免費領取 $3,000 籌碼與 1 張命運轉盤券。</p>
+              </div>
+              <button onclick="claimDailyCheckin()" ${state.dailyClaimed ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 font-bold text-sm">
+                ${state.dailyClaimed ? '今日已領取' : '立即領取今日簽到'}
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${SHOP_ITEMS.map((item) => {
+                const owned = !item.repeatable && state.ownedItems.includes(item.name);
+                return `
+                  <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between gap-3">
+                    <div>
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-2xl">${item.icon}</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold">$${item.price.toLocaleString()}</span>
+                      </div>
+                      <div class="font-bold text-white text-sm">${item.name}</div>
+                      <div class="text-xs text-slate-400 mt-1">${item.desc}</div>
+                    </div>
+                    <button onclick="buyShopItem('${item.id}')" class="w-full py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs">
+                      ${owned ? '已擁有（點擊套用）' : '立即購買'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
+              <div class="text-sm font-bold text-white">🎒 已擁有道具與稱號</div>
+              <div class="text-xs text-slate-300">目前稱號：${state.equippedTitle}</div>
+              <div class="flex flex-wrap gap-2">${state.ownedItems.map((n) => `<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs">${n}</span>`).join('')}</div>
+            </div>
+          </div>
+        `;
+      } else if (panel === 'profile') {
+        if (title) title.textContent = '個人檔案外觀';
+        body.innerHTML = `
+          <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
+            <h2 class="text-lg font-bold text-white">個人檔案與稱號</h2>
+            <div class="text-sm text-slate-300">暱稱：<strong>${state.name}</strong> · 等級：<strong>LV.${state.lv}</strong> · 稱號：<strong>${state.equippedTitle}</strong></div>
+            <div class="flex flex-wrap gap-2">
+              ${['殿堂新秀', '暗棋連吃大師', '霓虹籌碼巨鯨'].map((t) => `
+                <button onclick="state.equippedTitle='${t}';syncSidebar();openPanel('profile');showToast('已裝備稱號 ${t}','gold')" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200">裝備「${t}」</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (panel === 'ledger') {
+        if (title) title.textContent = '籌碼帳本明細';
+        body.innerHTML = `
+          <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+            <h2 class="text-lg font-bold text-white">即時籌碼帳本</h2>
+            <div class="divide-y divide-slate-800">
+              ${state.ledger.map((row) => `
+                <div class="py-2.5 flex items-center justify-between text-sm">
+                  <div><span class="text-slate-200">${row.label}</span><span class="text-xs text-slate-500 ml-2">${row.time}</span></div>
+                  <span class="${row.amount >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${row.amount >= 0 ? '+' : ''}$${row.amount.toLocaleString()}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function settleGameOnce(gameId, won, bet, rewardText) {
       if (state.settledGames[gameId]) {
         return showToast('本局已完成結算，請開新局', 'rose');
       }
@@ -7,6 +533,8 @@ function settleGameOnce(gameId, won, bet, rewardText) {
       if (delta > 0) {
         updateBalance(delta, rewardText || '對局獲勝派彩');
       }
+      state.exp = (state.exp + 20) % 100;
+      syncSidebar();
       showResultOverlay(won, delta, won ? '恭喜拿下本局彩金！' : '差一點就翻盤了，再來一局！');
     }
 
@@ -32,7 +560,6 @@ function settleGameOnce(gameId, won, bet, rewardText) {
           </div>
         `;
       }
-
       if (game.id === 'bq') {
         return `
           <div class="space-y-4">
@@ -44,13 +571,10 @@ function settleGameOnce(gameId, won, bet, rewardText) {
               <span id="bq-turn" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">紅方回合</span>
             </div>
             <div id="bq-board" class="grid grid-cols-4 gap-2 max-w-sm mx-auto"></div>
-            <div id="bq-captures" class="text-xs text-slate-400 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-              吃子紀錄：尚無吃子
-            </div>
+            <div id="bq-captures" class="text-xs text-slate-400 bg-slate-950/70 p-3 rounded-xl border border-slate-800">吃子紀錄：尚無吃子</div>
           </div>
         `;
       }
-
       if (game.id === 'bj') {
         return `
           <div class="space-y-4">
@@ -65,7 +589,6 @@ function settleGameOnce(gameId, won, bet, rewardText) {
           </div>
         `;
       }
-
       if (game.id === 'g2048') {
         return `
           <div class="space-y-4">
@@ -84,7 +607,6 @@ function settleGameOnce(gameId, won, bet, rewardText) {
           </div>
         `;
       }
-
       if (game.id === 'snake') {
         return `
           <div class="space-y-4">
@@ -102,29 +624,110 @@ function settleGameOnce(gameId, won, bet, rewardText) {
           </div>
         `;
       }
-
-      return `
-        <div class="space-y-4">
-          <div class="text-sm text-slate-300">單局底注 $${bet} · ${settled ? '本局已結算' : '可直接進行對局操作或快速結算'}</div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="settleGameOnce('${game.id}', true, ${bet}, '${game.name} 獲勝')" ${settled ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 font-semibold text-sm">完成對局並獲勝</button>
-            <button onclick="settleGameOnce('${game.id}', false, ${bet}, '${game.name} 落敗')" ${settled ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-rose-950 border border-rose-800 disabled:opacity-40 text-rose-200 font-semibold text-sm">認輸結算</button>
+      if (game.id === 'oldmaid') {
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span>抽鬼牌（2～4 人）· 抽走對手牌並自動配對消牌</span>
+              <span id="om-status" class="px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300">剩餘牌數：7</span>
+            </div>
+            <div id="om-cards" class="flex flex-wrap gap-2"></div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="omDraw(${bet})" class="px-4 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-semibold text-sm">盲抽一張</button>
+              <button onclick="openGame('${game.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-sm">重新洗牌</button>
+            </div>
           </div>
-        </div>
-      `;
+        `;
+      }
+      if (game.id === 'chess' || game.id === 'xq') {
+        const isXq = game.id === 'xq';
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span>${isXq ? '華人象棋（同裝置雙人輪流走子）' : '國際西洋棋（同裝置雙人輪流走子）'}</span>
+              <span id="board-turn" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">${isXq ? '紅方' : '白方'}回合</span>
+            </div>
+            <div id="mini-board" class="grid grid-cols-4 gap-2 max-w-xs mx-auto"></div>
+            <div id="board-log" class="text-xs text-slate-400 bg-slate-950/70 p-3 rounded-xl border border-slate-800">走子紀錄：尚未移動</div>
+            <div class="flex gap-2">
+              <button onclick="settleGameOnce('${game.id}', true, ${bet}, '${game.name} 棋局獲勝')" ${settled ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 font-semibold text-sm">宣告獲勝結算</button>
+              <button onclick="openGame('${game.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-sm">重開棋局</button>
+            </div>
+          </div>
+        `;
+      }
+      if (game.id === 'holdem' || game.id === 'vpoker') {
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span>${game.name} · 點擊手牌切換保留，再按開牌比牌</span>
+              <span id="pk-status" class="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300">底注 $${bet}</span>
+            </div>
+            <div id="pk-hand" class="grid grid-cols-5 gap-2"></div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="pkDraw(${bet})" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm">換牌並比牌</button>
+              <button onclick="openGame('${game.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-sm">重新發牌</button>
+            </div>
+          </div>
+        `;
+      }
+      if (game.id === 'hilo') {
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span>高低牌連猜 · 猜對 3 關即可領取雙倍彩金</span>
+              <span id="hl-streak" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">連勝：0 / 3</span>
+            </div>
+            <div id="hl-card" class="w-24 h-32 mx-auto rounded-2xl bg-slate-950 border border-amber-400/50 flex items-center justify-center text-3xl font-black text-amber-300">7</div>
+            <div class="flex justify-center gap-3">
+              <button onclick="hlGuess('high', ${bet})" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-sm">猜更高 (Higher)</button>
+              <button onclick="hlGuess('low', ${bet})" class="px-5 py-2.5 rounded-xl bg-rose-500 text-slate-950 font-semibold text-sm">猜更低 (Lower)</button>
+            </div>
+          </div>
+        `;
+      }
+      if (game.id === 'tetris') {
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span>俄羅斯方塊 · 消除行數達 3 行可結算獎勵</span>
+              <span id="tet-score" class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300">消行：0</span>
+            </div>
+            <div id="tet-grid" class="grid grid-cols-6 gap-1 max-w-[220px] mx-auto bg-slate-950 p-2 rounded-xl border border-slate-800"></div>
+            <div class="flex justify-center gap-2">
+              <button onclick="tetDrop(${bet})" class="px-4 py-2.5 rounded-xl bg-indigo-500 text-slate-950 font-semibold text-sm">落下方塊</button>
+              <button onclick="openGame('${game.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-sm">重置</button>
+            </div>
+          </div>
+        `;
+      }
+      if (game.id === 'dino') {
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span>霓虹小恐龍 · 跳躍閃避障礙物，達 5 分過關</span>
+              <span id="dino-score" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">通過：0 / 5</span>
+            </div>
+            <div class="relative h-28 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden flex items-end px-6 pb-3">
+              <div id="dino-player" class="text-2xl transition-transform duration-200">🦖</div>
+              <div id="dino-obs" class="ml-auto text-2xl">🌵</div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="dinoJump(${bet})" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-sm">跳躍 (Jump)</button>
+              <button onclick="openGame('${game.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-sm">重來</button>
+            </div>
+          </div>
+        `;
+      }
+      return '';
     }
 
     function initGameRuntime(gameId) {
-      if (gameId === 'b2') {
-        state.runtime.b2 = { hand: 5, passes: 0, table: '尚未出牌' };
-      } else if (gameId === 'bq') {
+      clearRuntimeTimers();
+      if (gameId === 'b2') state.runtime.b2 = { hand: 5, passes: 0, table: '尚未出牌' };
+      else if (gameId === 'bq') {
         const pool = ['帥', '仕', '相', '俥', '傌', '炮', '兵', '將', '士', '象', '車', '馬', '包', '卒', '兵', '卒'];
-        state.runtime.bq = {
-          turn: '紅',
-          selected: null,
-          captures: [],
-          cells: pool.map((rank, i) => ({ id: i, rank, revealed: false, side: i < 8 ? '紅' : '黑' }))
-        };
+        state.runtime.bq = { turn: '紅', selected: null, captures: [], cells: pool.map((rank, i) => ({ id: i, rank, revealed: false, side: i < 8 ? '紅' : '黑' })) };
         renderBqBoard();
       } else if (gameId === 'bj') {
         state.runtime.bj = { total: Math.floor(Math.random() * 6) + 10 };
@@ -133,16 +736,34 @@ function settleGameOnce(gameId, won, bet, rewardText) {
       } else if (gameId === 'g2048') {
         state.runtime.g2048 = { grid: [2, 0, 2, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], score: 0 };
         render2048();
+      } else if (gameId === 'oldmaid') {
+        state.runtime.om = { cards: ['♠A', '♥A', '♦K', '♣K', '♠Q', '♥Q', '🃏'] };
+        renderOldMaid();
+      } else if (gameId === 'chess' || gameId === 'xq') {
+        const pieces = gameId === 'xq'
+          ? ['帥', '仕', '相', '俥', '兵', '', '', '', '', '', '', '卒', '車', '馬', '士', '將']
+          : ['♔', '♕', '♖', '♗', '', '', '', '', '', '', '', '', '♜', '♝', '♛', '♚'];
+        state.runtime.board = { gameId, turn: gameId === 'xq' ? '紅' : '白', selected: null, cells: pieces, logs: [] };
+        renderMiniBoard();
+      } else if (gameId === 'holdem' || gameId === 'vpoker') {
+        const deck = ['A♠', 'K♥', 'Q♦', 'J♣', '10♠', '9♥', '8♦', '7♣'];
+        state.runtime.pk = { gameId, hand: deck.slice(0, 5), held: [false, false, false, false, false] };
+        renderPokerHand();
+      } else if (gameId === 'hilo') {
+        state.runtime.hl = { value: Math.floor(Math.random() * 11) + 2, streak: 0 };
+        const el = document.getElementById('hl-card');
+        if (el) el.textContent = state.runtime.hl.value;
+      } else if (gameId === 'tetris') {
+        state.runtime.tet = { lines: 0, grid: Array(24).fill(0) };
+        renderTetris();
+      } else if (gameId === 'dino') {
+        state.runtime.dino = { score: 0, jumping: false };
       } else if (gameId === 'snake') {
-        if (state.runtime.snakeTimer) clearInterval(state.runtime.snakeTimer);
         const s = { snake: [{ x: 6, y: 5 }], dir: 'RIGHT', food: { x: 10, y: 5 }, score: 0 };
         state.runtime.snake = s;
         state.runtime.snakeTimer = setInterval(() => {
           const canvas = document.getElementById('snake-canvas');
-          if (!canvas) {
-            clearInterval(state.runtime.snakeTimer);
-            return;
-          }
+          if (!canvas) return clearRuntimeTimers();
           const ctx = canvas.getContext('2d');
           const head = { ...s.snake[0] };
           if (s.dir === 'LEFT') head.x--;
@@ -150,7 +771,7 @@ function settleGameOnce(gameId, won, bet, rewardText) {
           if (s.dir === 'UP') head.y--;
           if (s.dir === 'DOWN') head.y++;
           if (head.x < 0 || head.y < 0 || head.x >= 16 || head.y >= 11) {
-            clearInterval(state.runtime.snakeTimer);
+            clearRuntimeTimers();
             settleGameOnce('snake', s.score >= 30, 500, '貪吃蛇挑戰結算');
             return;
           }
@@ -160,9 +781,7 @@ function settleGameOnce(gameId, won, bet, rewardText) {
             s.food = { x: Math.floor(Math.random() * 16), y: Math.floor(Math.random() * 11) };
             const sc = document.getElementById('snake-score');
             if (sc) sc.textContent = `得分：${s.score}`;
-          } else {
-            s.snake.pop();
-          }
+          } else s.snake.pop();
           ctx.fillStyle = '#020617';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.fillStyle = '#fb7185';
@@ -171,6 +790,127 @@ function settleGameOnce(gameId, won, bet, rewardText) {
           s.snake.forEach((seg) => ctx.fillRect(seg.x * 20 + 1, seg.y * 20 + 1, 18, 18));
         }, 240);
       }
+    }
+
+    function renderOldMaid() {
+      const r = state.runtime.om;
+      const box = document.getElementById('om-cards');
+      const st = document.getElementById('om-status');
+      if (!r || !box) return;
+      box.innerHTML = r.cards.map((c) => `<span class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm font-bold">${c}</span>`).join('');
+      if (st) st.textContent = `剩餘牌數：${r.cards.length}`;
+    }
+
+    function omDraw(bet) {
+      const r = state.runtime.om;
+      if (!r) return;
+      if (r.cards.length > 1) r.cards.pop();
+      if (r.cards.length >= 2) r.cards.splice(0, 2);
+      renderOldMaid();
+      if (r.cards.length <= 1) settleGameOnce('oldmaid', r.cards[0] !== '🃏', bet, '抽鬼牌結算');
+    }
+
+    function renderMiniBoard() {
+      const r = state.runtime.board;
+      const box = document.getElementById('mini-board');
+      const turn = document.getElementById('board-turn');
+      const log = document.getElementById('board-log');
+      if (!r || !box) return;
+      box.innerHTML = r.cells.map((p, i) => `
+        <button onclick="clickMiniBoard(${i})" class="h-12 rounded-lg border font-bold text-base ${r.selected === i ? 'bg-amber-500/30 border-amber-400 text-amber-200' : 'bg-slate-950 border-slate-800 text-slate-100'}">${p || '·'}</button>
+      `).join('');
+      if (turn) turn.textContent = `${r.turn}方回合`;
+      if (log) log.textContent = `走子紀錄：${r.logs.length ? r.logs.join(' → ') : '尚未移動'}`;
+    }
+
+    function clickMiniBoard(i) {
+      const r = state.runtime.board;
+      if (!r) return;
+      if (r.selected === null) { if (r.cells[i]) r.selected = i; renderMiniBoard(); return; }
+      if (r.selected !== i && r.cells[r.selected]) {
+        const moving = r.cells[r.selected];
+        r.logs.push(`${r.turn}:${moving}`);
+        r.cells[i] = moving;
+        r.cells[r.selected] = '';
+        r.turn = r.gameId === 'xq' ? (r.turn === '紅' ? '黑' : '紅') : (r.turn === '白' ? '黑' : '白');
+      }
+      r.selected = null;
+      renderMiniBoard();
+    }
+
+    function renderPokerHand() {
+      const r = state.runtime.pk;
+      const box = document.getElementById('pk-hand');
+      if (!r || !box) return;
+      box.innerHTML = r.hand.map((c, i) => `
+        <button onclick="togglePkHold(${i})" class="p-3 rounded-xl border text-center ${r.held[i] ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-950 border-slate-800 text-slate-100'}">
+          <div class="font-bold">${c}</div><div class="text-[11px] mt-1">${r.held[i] ? '保留' : '點擊保留'}</div>
+        </button>
+      `).join('');
+    }
+
+    function togglePkHold(i) { const r = state.runtime.pk; if (r) { r.held[i] = !r.held[i]; renderPokerHand(); } }
+
+    function pkDraw(bet) {
+      const r = state.runtime.pk;
+      if (!r) return;
+      const pool = ['A♠', 'K♦', 'Q♣', 'J♥', '10♦', '9♠', '7♥', '6♣'];
+      r.hand = r.hand.map((c, i) => (r.held[i] ? c : pool[Math.floor(Math.random() * pool.length)]));
+      renderPokerHand();
+      settleGameOnce(r.gameId, r.hand.some((c) => c.startsWith('A') || c.startsWith('K')), bet, '撲克比牌結算');
+    }
+
+    function hlGuess(dir, bet) {
+      const r = state.runtime.hl;
+      if (!r) return;
+      const next = Math.floor(Math.random() * 13) + 1;
+      const ok = (dir === 'high' && next >= r.value) || (dir === 'low' && next <= r.value);
+      r.value = next;
+      const card = document.getElementById('hl-card');
+      const st = document.getElementById('hl-streak');
+      if (card) card.textContent = next;
+      if (!ok) return settleGameOnce('hilo', false, bet, '高低牌猜錯');
+      r.streak += 1;
+      if (st) st.textContent = `連勝：${r.streak} / 3`;
+      if (r.streak >= 3) settleGameOnce('hilo', true, bet, '高低牌連過 3 關');
+    }
+
+    function renderTetris() {
+      const r = state.runtime.tet;
+      const grid = document.getElementById('tet-grid');
+      const sc = document.getElementById('tet-score');
+      if (!r || !grid) return;
+      grid.innerHTML = r.grid.map((v) => `<div class="h-5 rounded ${v ? 'bg-indigo-400' : 'bg-slate-900'}"></div>`).join('');
+      if (sc) sc.textContent = `消行：${r.lines}`;
+    }
+
+    function tetDrop(bet) {
+      const r = state.runtime.tet;
+      if (!r) return;
+      for (let i = 0; i < 6; i++) r.grid[Math.floor(Math.random() * r.grid.length)] = 1;
+      if (r.grid.slice(-6).every((v) => v === 1)) {
+        r.lines += 1;
+        r.grid.splice(-6, 6);
+        r.grid.unshift(0, 0, 0, 0, 0, 0);
+      }
+      renderTetris();
+      if (r.lines >= 3) settleGameOnce('tetris', true, bet, '俄羅斯方塊消除 3 行');
+    }
+
+    function dinoJump(bet) {
+      const r = state.runtime.dino;
+      const player = document.getElementById('dino-player');
+      const sc = document.getElementById('dino-score');
+      if (!r || r.jumping) return;
+      r.jumping = true;
+      if (player) player.style.transform = 'translateY(-46px)';
+      setTimeout(() => {
+        if (player) player.style.transform = 'translateY(0)';
+        r.jumping = false;
+        r.score += 1;
+        if (sc) sc.textContent = `通過：${r.score} / 5`;
+        if (r.score >= 5) settleGameOnce('dino', true, bet, '霓虹小恐龍通關');
+      }, 240);
     }
 
     function b2PlayCard(bet) {
@@ -185,18 +925,13 @@ function settleGameOnce(gameId, won, bet, rewardText) {
       if (r.hand === 0) settleGameOnce('b2', true, bet, '台灣大老二清空牌桌');
     }
 
-    function b2Pass(bet) {
+    function b2Pass() {
       const r = state.runtime.b2;
       if (!r) return;
       r.passes += 1;
       const t = document.getElementById('b2-table');
-      if (r.passes >= 3) {
-        r.passes = 0;
-        if (t) t.textContent = '三家 PASS，牌桌已自動清空，由你自由出牌！';
-        showToast('牌桌已清空！', 'gold');
-      } else if (t) {
-        t.textContent = `已 PASS（連續 PASS ${r.passes}/3）`;
-      }
+      if (r.passes >= 3) { r.passes = 0; if (t) t.textContent = '三家 PASS，牌桌已自動清空！'; showToast('牌桌已清空！', 'gold'); }
+      else if (t) t.textContent = `已 PASS（連續 PASS ${r.passes}/3）`;
     }
 
     function renderBqBoard() {
@@ -204,11 +939,7 @@ function settleGameOnce(gameId, won, bet, rewardText) {
       const r = state.runtime.bq;
       if (!board || !r) return;
       board.innerHTML = r.cells.map((c, idx) => `
-        <button onclick="bqClick(${idx})" class="h-12 rounded-lg border font-bold text-sm ${
-          !c.rank ? 'bg-slate-950/40 border-slate-800/50 text-transparent' :
-          !c.revealed ? 'bg-slate-800 border-slate-700 text-slate-400' :
-          c.side === '紅' ? 'bg-rose-950/70 border-rose-500/60 text-rose-200' : 'bg-slate-900 border-sky-500/60 text-sky-200'
-        }">${c.revealed ? c.rank : '暗'}</button>
+        <button onclick="bqClick(${idx})" class="h-12 rounded-lg border font-bold text-sm ${!c.rank ? 'bg-slate-950/40 border-slate-800/50 text-transparent' : !c.revealed ? 'bg-slate-800 border-slate-700 text-slate-400' : c.side === '紅' ? 'bg-rose-950/70 border-rose-500/60 text-rose-200' : 'bg-slate-900 border-sky-500/60 text-sky-200'}">${c.revealed ? c.rank : '暗'}</button>
       `).join('');
       const cap = document.getElementById('bq-captures');
       if (cap) cap.textContent = `吃子紀錄：${r.captures.length ? r.captures.join('、') : '尚無吃子'}`;
@@ -221,31 +952,16 @@ function settleGameOnce(gameId, won, bet, rewardText) {
       if (!r) return;
       const cell = r.cells[idx];
       const chain = !!document.getElementById('bq-chain')?.checked;
-      if (!cell.revealed && cell.rank) {
-        cell.revealed = true;
-        r.turn = r.turn === '紅' ? '黑' : '紅';
-        renderBqBoard();
-        return;
-      }
-      if (r.selected === null) {
-        if (cell.rank) r.selected = idx;
-        return;
-      }
+      if (!cell.revealed && cell.rank) { cell.revealed = true; r.turn = r.turn === '紅' ? '黑' : '紅'; renderBqBoard(); return; }
+      if (r.selected === null) { if (cell.rank) r.selected = idx; return; }
       if (r.selected !== idx && cell.rank) {
         const from = r.cells[r.selected];
         r.captures.push(`${from.rank}吃${cell.rank}`);
-        cell.rank = from.rank;
-        cell.side = from.side;
-        from.rank = '';
+        cell.rank = from.rank; cell.side = from.side; from.rank = '';
         r.selected = chain ? idx : null;
         if (!chain) r.turn = r.turn === '紅' ? '黑' : '紅';
-        if (r.captures.length >= 6) {
-          renderBqBoard();
-          return settleGameOnce('bq', true, 500, '台灣暗棋吃子獲勝');
-        }
-      } else {
-        r.selected = null;
-      }
+        if (r.captures.length >= 6) { renderBqBoard(); return settleGameOnce('bq', true, 500, '台灣暗棋吃子獲勝'); }
+      } else r.selected = null;
       renderBqBoard();
     }
 
@@ -262,19 +978,14 @@ function settleGameOnce(gameId, won, bet, rewardText) {
       const r = state.runtime.bj;
       if (!r) return;
       const dealer = Math.floor(Math.random() * 7) + 16;
-      const won = r.total <= 21 && (dealer > 21 || r.total >= dealer);
-      settleGameOnce('bj', won, bet, `21點（你 ${r.total} vs 莊家 ${dealer}）`);
+      settleGameOnce('bj', r.total <= 21 && (dealer > 21 || r.total >= dealer), bet, `21點（你 ${r.total} vs 莊家 ${dealer}）`);
     }
 
     function render2048() {
       const grid = document.getElementById('g2048-grid');
       const r = state.runtime.g2048;
       if (!grid || !r) return;
-      grid.innerHTML = r.grid.map((v) => `
-        <div class="h-14 rounded-lg flex items-center justify-center font-bold ${
-          v ? 'bg-sky-500/20 border border-sky-400/40 text-sky-200' : 'bg-slate-900/60 text-slate-600'
-        }">${v || ''}</div>
-      `).join('');
+      grid.innerHTML = r.grid.map((v) => `<div class="h-14 rounded-lg flex items-center justify-center font-bold ${v ? 'bg-sky-500/20 border border-sky-400/40 text-sky-200' : 'bg-slate-900/60 text-slate-600'}">${v || ''}</div>`).join('');
       const sc = document.getElementById('g2048-score');
       if (sc) sc.textContent = `分數：${r.score}`;
     }
@@ -284,29 +995,15 @@ function settleGameOnce(gameId, won, bet, rewardText) {
       if (!r) return;
       let moved = false;
       for (let row = 0; row < 4; row++) {
-        const idxs = [0, 1, 2, 3].map((c) => {
-          if (dir === 'left') return row * 4 + c;
-          if (dir === 'right') return row * 4 + (3 - c);
-          if (dir === 'up') return c * 4 + row;
-          return (3 - c) * 4 + row;
-        });
+        const idxs = [0, 1, 2, 3].map((c) => dir === 'left' ? row * 4 + c : dir === 'right' ? row * 4 + (3 - c) : dir === 'up' ? c * 4 + row : (3 - c) * 4 + row);
         const vals = idxs.map((i) => r.grid[i]).filter((v) => v > 0);
         const merged = [];
         for (let i = 0; i < vals.length; i++) {
-          if (vals[i] === vals[i + 1]) {
-            const sum = vals[i] * 2;
-            merged.push(sum);
-            r.score += sum;
-            i++;
-          } else {
-            merged.push(vals[i]);
-          }
+          if (vals[i] === vals[i + 1]) { const sum = vals[i] * 2; merged.push(sum); r.score += sum; i++; }
+          else merged.push(vals[i]);
         }
         while (merged.length < 4) merged.push(0);
-        idxs.forEach((cellIdx, k) => {
-          if (r.grid[cellIdx] !== merged[k]) moved = true;
-          r.grid[cellIdx] = merged[k];
-        });
+        idxs.forEach((cellIdx, k) => { if (r.grid[cellIdx] !== merged[k]) moved = true; r.grid[cellIdx] = merged[k]; });
       }
       if (moved) {
         const empty = r.grid.map((v, i) => (v === 0 ? i : -1)).filter((i) => i >= 0);
@@ -317,15 +1014,11 @@ function settleGameOnce(gameId, won, bet, rewardText) {
 
     function claim2048Reward() {
       const r = state.runtime.g2048;
-      if (!r || r.score < 200) {
-        return showToast('需達 200 分以上才可結算獎勵（防刷）', 'rose');
-      }
+      if (!r || r.score < 200) return showToast('需達 200 分以上才可結算獎勵', 'rose');
       settleGameOnce('g2048', true, 500, `2048 達標 ${r.score} 分`);
     }
 
-    function snakeDir(dir) {
-      if (state.runtime.snake) state.runtime.snake.dir = dir;
-    }
+    function snakeDir(dir) { if (state.runtime.snake) state.runtime.snake.dir = dir; }
 
     function openGame(gameId) {
       const game = GAMES.find((g) => g.id === gameId);
@@ -341,10 +1034,7 @@ function settleGameOnce(gameId, won, bet, rewardText) {
             <div class="flex items-start justify-between gap-4">
               <div class="flex items-center gap-3">
                 <span class="text-3xl">${game.icon}</span>
-                <div>
-                  <h2 class="text-xl font-bold text-white">${game.name}</h2>
-                  <p class="text-xs text-slate-400">${game.desc}</p>
-                </div>
+                <div><h2 class="text-xl font-bold text-white">${game.name}</h2><p class="text-xs text-slate-400">${game.desc}</p></div>
               </div>
               <button onclick="renderLobby()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">返回大廳</button>
             </div>
@@ -354,29 +1044,53 @@ function settleGameOnce(gameId, won, bet, rewardText) {
       }
       initGameRuntime(gameId);
     }
-        return;
-      }
+
+    function buyShopItem(itemId) {
+      const item = SHOP_ITEMS.find((x) => x.id === itemId);
+      if (!item) return;
 
       if (item.id === 'rescue_pack') {
-        if (state.balance >= 1500) {
-          return showToast('餘額仍充足（需低於 $1,500）才可領取救濟籌碼包', 'rose');
-        }
+        if (state.balance >= 1500) return showToast('餘額仍充足（需低於 $1,500）才可領取救濟籌碼包', 'rose');
         const now = Date.now();
-        if (state.lastRescueAt && now - state.lastRescueAt < 5000) {
-          return showToast('救濟包冷卻中，請稍後再試', 'rose');
-        }
+        if (state.lastRescueAt && now - state.lastRescueAt < 5000) return showToast('救濟包冷卻中，請稍後再試', 'rose');
         state.lastRescueAt = now;
         updateBalance(-item.price, '購買殿堂救濟籌碼包');
         updateBalance(1000, '救濟籌碼包救急入帳');
         showToast('🛟 已救急補充 $1,000 籌碼', 'gold');
-        if (document.getElementById('stage-title')?.textContent.includes('簽到與商城')) {
-          openPanel('shop');
-        }
+        if (document.getElementById('stage-title')?.textContent.includes('簽到與商城')) openPanel('shop');
         return;
       }
 
-      if (state.balance < item.price) {
-        return showToast(`籌碼不足 $${item.price.toLocaleString()}`, 'rose');
+      const alreadyOwned = !item.repeatable && state.ownedItems.includes(item.name);
+      if (alreadyOwned) {
+        if (item.rgb) setNeonTheme(item.rgb);
+        if (item.title) { state.equippedTitle = item.title; syncSidebar(); showToast(`已裝備稱號「${item.title}」`, 'gold'); }
+        return;
       }
+
+      if (state.balance < item.price) return showToast(`籌碼不足 $${item.price.toLocaleString()}`, 'rose');
       updateBalance(-item.price, `購買${item.name}`);
-<!-- ... existing code ... -->
+
+      if (item.id === 'ticket') state.wheelTickets += 1;
+      else if (item.id === 'exp_pack') state.exp = (state.exp + 60) % 100;
+      else {
+        state.ownedItems.push(item.name);
+        if (item.rgb) setNeonTheme(item.rgb);
+        if (item.title) state.equippedTitle = item.title;
+      }
+      syncSidebar();
+      showToast(`已購買「${item.name}」`, 'gold');
+      if (document.getElementById('stage-title')?.textContent.includes('簽到與商城')) openPanel('shop');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        syncSidebar();
+        renderLobby();
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
